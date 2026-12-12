@@ -1,0 +1,255 @@
+// Shastho Clinic data model. Synthetic data only.
+// Health records are never hard-deleted (AGENTS.md rule 5): status fields replace deletes.
+// Audit rows are append-only; the migration adds a trigger that rejects UPDATE and DELETE.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DataScope {
+  ALL
+  DEPARTMENT
+  ASSIGNED
+  OWN
+}
+
+enum Sex {
+  FEMALE
+  MALE
+  OTHER
+}
+
+enum VisitStatus {
+  BOOKED
+  CHECKED_IN
+  IN_CONSULTATION
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum NoteStatus {
+  DRAFT
+  SIGNED
+}
+
+enum LabOrderStatus {
+  ORDERED
+  RESULTED
+  CANCELLED
+}
+
+enum LabResultStatus {
+  ENTERED
+  RELEASED
+}
+
+model Department {
+  id       String    @id
+  code     String    @unique
+  name     String
+  users    User[]
+  patients Patient[]
+  visits   Visit[]
+
+  @@map("departments")
+}
+
+model User {
+  id                 String           @id
+  email              String           @unique
+  name               String
+  passwordHash       String           @map("password_hash")
+  template           String
+  scope              DataScope
+  isActive           Boolean          @default(true) @map("is_active")
+  mustChangePassword Boolean          @default(false) @map("must_change_password")
+  failedLoginCount   Int              @default(0) @map("failed_login_count")
+  lockedUntil        DateTime?        @map("locked_until")
+  departmentId       String?          @map("department_id")
+  department         Department?      @relation(fields: [departmentId], references: [id])
+  patientId          String?          @unique @map("patient_id")
+  patient            Patient?         @relation("PatientLogin", fields: [patientId], references: [id])
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+  permissions        UserPermission[]
+  sessions           Session[]
+  careTeams          CareTeamMember[]
+  doctorVisits       Visit[]          @relation("VisitDoctor")
+  notes              ClinicalNote[]
+  auditEvents        AuditEvent[]
+
+  @@index([departmentId])
+  @@map("users")
+}
+
+model UserPermission {
+  userId     String @map("user_id")
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission String
+
+  @@id([userId, permission])
+  @@map("user_permissions")
+}
+
+model Session {
+  id         String    @id
+  tokenHash  String    @unique @map("token_hash")
+  userId     String    @map("user_id")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at")
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model CareTeamMember {
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  patientId String   @map("patient_id")
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([userId, patientId])
+  @@index([patientId])
+  @@map("care_team_members")
+}
+
+model Patient {
+  id                    String           @id
+  mrn                   String           @unique
+  firstName             String           @map("first_name")
+  lastName              String           @map("last_name")
+  dateOfBirth           DateTime         @map("date_of_birth") @db.Date
+  sex                   Sex
+  phone                 String
+  address               String
+  emergencyContactName  String           @map("emergency_contact_name")
+  emergencyContactPhone String           @map("emergency_contact_phone")
+  departmentId          String           @map("department_id")
+  department            Department       @relation(fields: [departmentId], references: [id])
+  isActive              Boolean          @default(true) @map("is_active")
+  createdAt             DateTime         @default(now()) @map("created_at")
+  updatedAt             DateTime         @updatedAt @map("updated_at")
+  login                 User?            @relation("PatientLogin")
+  careTeam              CareTeamMember[]
+  allergies             Allergy[]
+  visits                Visit[]
+
+  @@index([departmentId])
+  @@index([lastName, firstName])
+  @@index([phone])
+  @@map("patients")
+}
+
+model Allergy {
+  id        String  @id
+  patientId String  @map("patient_id")
+  patient   Patient @relation(fields: [patientId], references: [id])
+  substance String
+  reaction  String
+  severity  String
+
+  @@index([patientId])
+  @@map("allergies")
+}
+
+model Visit {
+  id           String         @id
+  patientId    String         @map("patient_id")
+  patient      Patient        @relation(fields: [patientId], references: [id])
+  doctorId     String         @map("doctor_id")
+  doctor       User           @relation("VisitDoctor", fields: [doctorId], references: [id])
+  departmentId String         @map("department_id")
+  department   Department     @relation(fields: [departmentId], references: [id])
+  startsAt     DateTime       @map("starts_at")
+  endsAt       DateTime       @map("ends_at")
+  status       VisitStatus
+  reason       String
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+  notes        ClinicalNote[]
+  labOrders    LabOrder[]
+
+  @@index([patientId])
+  @@index([doctorId, startsAt])
+  @@index([departmentId, startsAt])
+  @@map("visits")
+}
+
+model ClinicalNote {
+  id         String     @id
+  visitId    String     @map("visit_id")
+  visit      Visit      @relation(fields: [visitId], references: [id])
+  authorId   String     @map("author_id")
+  author     User       @relation(fields: [authorId], references: [id])
+  subjective String
+  objective  String
+  assessment String
+  plan       String
+  status     NoteStatus
+  signedAt   DateTime?  @map("signed_at")
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+
+  @@index([visitId])
+  @@map("clinical_notes")
+}
+
+model LabOrder {
+  id        String         @id
+  visitId   String         @map("visit_id")
+  visit     Visit          @relation(fields: [visitId], references: [id])
+  testCode  String         @map("test_code")
+  testName  String         @map("test_name")
+  status    LabOrderStatus
+  orderedAt DateTime       @map("ordered_at")
+  result    LabResult?
+
+  @@index([visitId])
+  @@map("lab_orders")
+}
+
+model LabResult {
+  id         String          @id
+  labOrderId String          @unique @map("lab_order_id")
+  labOrder   LabOrder        @relation(fields: [labOrderId], references: [id])
+  value      Decimal         @db.Decimal(10, 2)
+  unit       String
+  refLow     Decimal         @map("ref_low") @db.Decimal(10, 2)
+  refHigh    Decimal         @map("ref_high") @db.Decimal(10, 2)
+  isAbnormal Boolean         @map("is_abnormal")
+  status     LabResultStatus
+  enteredAt  DateTime        @map("entered_at")
+  releasedAt DateTime?       @map("released_at")
+
+  @@map("lab_results")
+}
+
+// Append-only. Written only through src/lib/audit.js, which exposes no update or delete.
+model AuditEvent {
+  id         BigInt   @id @default(autoincrement())
+  at         DateTime @default(now())
+  userId     String?  @map("user_id")
+  user       User?    @relation(fields: [userId], references: [id])
+  role       String?
+  action     String
+  module     String
+  patientId  String?  @map("patient_id")
+  visitId    String?  @map("visit_id")
+  breakGlass Boolean  @default(false) @map("break_glass")
+  outcome    String
+  detail     Json?
+
+  @@index([userId, at])
+  @@index([patientId, at])
+  @@index([at])
+  @@map("audit_events")
+}
