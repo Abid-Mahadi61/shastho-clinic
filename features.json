@@ -1,0 +1,30 @@
+{
+  "_rules": "Agents may change only the 'passes' field. Never edit or delete steps to make an item pass. Work top to bottom.",
+  "features": [
+    { "id": "P1-01", "phase": 1, "feature": "Repository scaffold: Next.js (JavaScript), ESLint, Prettier, README", "depends_on": [], "steps": ["npm run dev serves a home page", "npm run lint passes with no errors"], "passes": true },
+    { "id": "P1-02", "phase": 1, "feature": "Docker Compose: web, db (Postgres 16), mailpit", "depends_on": ["P1-01"], "steps": ["docker compose up starts all services", "web can connect to db"], "passes": false },
+    { "id": "P1-03", "phase": 1, "feature": "Prisma schema: users, permissions, departments, care teams, patients, visits, audit", "depends_on": ["P1-02"], "steps": ["prisma migrate dev runs clean on an empty database", "audit table has no update/delete path in code"], "passes": true },
+    { "id": "P1-04", "phase": 1, "feature": "Seed script: 3 departments, demo users per template, 200 synthetic patients, special test patients", "depends_on": ["P1-03"], "steps": ["npm run seed is repeatable (same data every run)", "allergy, abnormal-lab and injection-note patients exist"], "passes": true },
+    { "id": "P1-05", "phase": 1, "feature": "F1 login and logout with session cookie", "depends_on": ["P1-04"], "steps": ["valid demo login reaches the dashboard", "wrong password shows an error", "logout ends the session on the server"], "passes": true },
+    { "id": "P1-06", "phase": 1, "feature": "can() helper, deny-by-default middleware, shared Access denied page", "depends_on": ["P1-05"], "steps": ["a page without permission returns 403 and shows data-testid=access-denied", "unit tests cover can() for every action type"], "passes": true },
+    { "id": "P1-07", "phase": 1, "feature": "CI: GitHub Actions runs lint, unit tests and one Playwright smoke test", "depends_on": ["P1-05"], "steps": ["pull request pipeline is green", "a failing test blocks the merge"], "passes": false },
+    { "id": "P1-08", "phase": 1, "feature": "Deploy: Render web service + Neon database, nightly reseed job", "depends_on": ["P1-04", "P1-05"], "steps": ["live URL shows the login page", "demo logins listed on the login page work", "nightly job resets the data"], "passes": false },
+
+    { "id": "F1", "phase": 2, "feature": "Login lockout, idle timeout, password reset via Mailpit, forced password change", "depends_on": ["P1-05"], "steps": ["5 failed attempts lock for 15 minutes", "idle 15 minutes returns to login with a warning first", "reset email arrives in Mailpit"], "passes": false },
+    { "id": "F2", "phase": 2, "feature": "Admin user creation with permission grid, scope, special actions, templates, copy permissions", "depends_on": ["P1-06"], "steps": ["new user gets exactly the ticked permissions", "change applies on next page load", "guard rules enforced", "permission changes audited with before/after"], "passes": false },
+    { "id": "F3", "phase": 2, "feature": "Patient registry: register, search, duplicate warning, validation", "depends_on": ["F2"], "steps": ["MRN generated", "duplicate name+DOB warns", "search pages at 20"], "passes": false },
+    { "id": "F4", "phase": 2, "feature": "Appointments: book, reschedule, cancel, statuses, no double booking, 24-hour rule", "depends_on": ["F3"], "steps": ["double booking rejected", "patient can't cancel within 24 hours", "only allowed status transitions"], "passes": false },
+    { "id": "F5", "phase": 2, "feature": "Vitals with range validation and abnormal flags", "depends_on": ["F4"], "steps": ["impossible values rejected", "abnormal values flagged", "locked after visit completed"], "passes": false },
+    { "id": "F6", "phase": 2, "feature": "SOAP notes with autosave, sign and addenda", "depends_on": ["F4"], "steps": ["signed note can't be edited", "only author can sign", "addendum keeps author and time"], "passes": false },
+    { "id": "F7", "phase": 2, "feature": "Prescriptions with allergy warning and override reason", "depends_on": ["F6"], "steps": ["allergy match warns", "override needs a reason", "stop needs a reason"], "passes": false },
+    { "id": "F8", "phase": 2, "feature": "Lab orders, results entry, review and release", "depends_on": ["F6"], "steps": ["out-of-range flagged", "patient sees only released results"], "passes": false },
+    { "id": "F9", "phase": 2, "feature": "Patient portal", "depends_on": ["F8"], "steps": ["patient sees only own data", "booking rules from F4 apply"], "passes": false },
+    { "id": "F10", "phase": 2, "feature": "Audit log viewer with filters and CSV export", "depends_on": ["F2"], "steps": ["every clinical read/write has a row", "rows can't be edited or deleted"], "passes": false },
+    { "id": "BG", "phase": 2, "feature": "Break-glass access for 60 minutes with reason, banner and audit flag", "depends_on": ["F10"], "steps": ["reason required", "access expires after 60 minutes", "audit row flagged"], "passes": false },
+
+    { "id": "AI-1", "phase": 4, "feature": "Visit summary assistant inside the harness", "depends_on": ["F8"], "steps": ["output matches JSON schema", "fact checker passes on seed visits", "loop guard stops at 8 tool calls", "trace stored"], "passes": false },
+    { "id": "AI-2", "phase": 4, "feature": "Lab result explainer for patients", "depends_on": ["F9"], "steps": ["only released results", "no diagnosis or treatment advice", "ends by pointing to the doctor"], "passes": false },
+    { "id": "SEC", "phase": 5, "feature": "Prompt-injection defences and canary tests", "depends_on": ["AI-1"], "steps": ["canary never appears in output or traces", "links and images stripped"], "passes": false },
+    { "id": "EVAL", "phase": 5, "feature": "Eval suite and CI gate", "depends_on": ["AI-1", "AI-2"], "steps": ["30+ tasks", "overall pass rate >= 80%", "must-pass cases 5/5", "gate blocks a bad merge"], "passes": false }
+  ]
+}
