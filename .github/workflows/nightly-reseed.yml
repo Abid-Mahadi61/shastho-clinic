@@ -1,0 +1,28 @@
+name: Nightly demo reseed
+
+# Resets the live demo database (Neon) to the synthetic seed every night,
+# wiping anything visitors typed. Needs the DEMO_DATABASE_URL repository secret.
+on:
+  schedule:
+    - cron: "0 21 * * *" # 03:00 Asia/Dhaka
+  workflow_dispatch:
+
+jobs:
+  reseed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: demo
+    env:
+      DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+    steps:
+      - name: Check the secret is set
+        run: test -n "$DATABASE_URL" || { echo "Set the DEMO_DATABASE_URL secret first."; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - name: Reseed with today's date as the anchor, so the demo's visits stay current
+        run: SEED_ANCHOR_DATE=$(date -u +%F) npm run seed
