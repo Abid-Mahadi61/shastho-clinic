@@ -245,7 +245,7 @@ The AI service sits behind the same RBAC layer as every other module and has no 
 | Email | Mailpit (local and CI only) | Password-reset tests can read the email |
 | Local run | Docker Compose: web, db, mailpit, ollama (optional) | One command to start everything |
 | Live demo | Render free web service and Neon free Postgres | Free, no credit card, deploys from GitHub |
-| CI | GitHub Actions | Runs the suites, reseeds the demo, publishes reports to GitHub Pages |
+| CI | GitHub Actions | Runs the suites, publishes reports to GitHub Pages |
 
 The app and the test framework live in separate repositories, like a real team's setup: `shastho-clinic` (app) and `shastho-clinic-tests` (Playwright framework).
 
@@ -263,7 +263,6 @@ The demo runs on Render and Neon, both free and without a credit card. Set up de
 Demo rules:
 
 - The login page lists one demo account per role, so a recruiter can try each role in seconds.
-- A GitHub Actions job resets the demo database to the seed data every night, which wipes anything visitors typed.
 - The landing page warns that the first load can take up to a minute.
 - Each demo account can draft a limited number of AI summaries per hour, to protect the free AI quota.
 - Don't use Render's free Postgres: it is deleted 30 days after creation.

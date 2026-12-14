@@ -17,9 +17,8 @@ The demo runs on a Render free web service with a Neon free Postgres database. B
 
 The free service sleeps after 15 minutes idle; the first visit after that takes about a minute.
 
-## 3. Nightly reseed
+## Resetting the demo data
 
-1. In GitHub, go to **Settings → Environments**, create an environment named `demo`, and add the secret
-   `DEMO_DATABASE_URL` with the same Neon connection string (it can also be a repository secret).
-2. The `Nightly demo reseed` workflow runs at 03:00 Dhaka time, or by hand from the Actions tab.
-   It re-applies migrations and reseeds with that day as the anchor date, so visits stay current.
+There is no automatic reset. To wipe what visitors typed, run `npx prisma migrate deploy && npm run seed`
+with `DATABASE_URL` set to the Neon connection string. Add `SEED_ANCHOR_DATE=$(date -u +%F)` to move the
+visits around today.
