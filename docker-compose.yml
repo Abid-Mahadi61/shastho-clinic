@@ -1,0 +1,65 @@
+# One command to run the whole clinic locally: docker compose up
+# Web on http://localhost:3000, Mailpit inbox on http://localhost:8025.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shastho
+      POSTGRES_PASSWORD: shastho
+      POSTGRES_DB: shastho
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shastho -d shastho"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://shastho:shastho@db:5432/shastho
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      AI_MODE: mock
+      # Local compose serves plain http, so the session cookie can't be Secure here.
+      COOKIE_INSECURE: "1"
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Optional local model for AI_MODE=ollama: docker compose --profile ollama up
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+volumes:
+  db-data:
+  ollama-data:

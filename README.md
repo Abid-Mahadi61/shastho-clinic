@@ -32,29 +32,29 @@ npm run dev
 
 All demo accounts use the password `demo1234`.
 
-| Role | Email |
-| --- | --- |
-| Doctor (Medicine, assigned patients) | doctor1@shastho.demo |
-| Doctor (Paediatrics / Women's health) | doctor2@shastho.demo, doctor3@shastho.demo |
-| Nurse (department scope) | nurse1@shastho.demo, nurse2@shastho.demo |
-| Receptionist | reception1@shastho.demo, reception2@shastho.demo |
-| Lab Technician | lab1@shastho.demo, lab2@shastho.demo |
-| Clinic Admin | admin@shastho.demo, admin2@shastho.demo |
-| Patient (own record only) | patient1@shastho.demo, patient2@shastho.demo |
+| Role                                  | Email                                            |
+| ------------------------------------- | ------------------------------------------------ |
+| Doctor (Medicine, assigned patients)  | doctor1@shastho.demo                             |
+| Doctor (Paediatrics / Women's health) | doctor2@shastho.demo, doctor3@shastho.demo       |
+| Nurse (department scope)              | nurse1@shastho.demo, nurse2@shastho.demo         |
+| Receptionist                          | reception1@shastho.demo, reception2@shastho.demo |
+| Lab Technician                        | lab1@shastho.demo, lab2@shastho.demo             |
+| Clinic Admin                          | admin@shastho.demo, admin2@shastho.demo          |
+| Patient (own record only)             | patient1@shastho.demo, patient2@shastho.demo     |
 
 ## Commands
 
-| Task | Command |
-| --- | --- |
-| Start everything locally | `docker compose up` |
-| Dev server | `npm run dev` |
-| Migrate database | `npx prisma migrate dev` |
-| Seed synthetic data | `npm run seed` |
-| Check the seed is repeatable | `npm run seed:check` (prints a hash per table) |
-| Lint | `npm run lint` |
-| Format | `npm run format` |
-| Unit tests | `npm test` |
-| Playwright smoke tests | `npm run test:e2e` (set `PW_CHANNEL=chrome` to use an installed Chrome) |
+| Task                         | Command                                                                 |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| Start everything locally     | `docker compose up`                                                     |
+| Dev server                   | `npm run dev`                                                           |
+| Migrate database             | `npx prisma migrate dev`                                                |
+| Seed synthetic data          | `npm run seed`                                                          |
+| Check the seed is repeatable | `npm run seed:check` (prints a hash per table)                          |
+| Lint                         | `npm run lint`                                                          |
+| Format                       | `npm run format`                                                        |
+| Unit tests                   | `npm test`                                                              |
+| Playwright smoke tests       | `npm run test:e2e` (set `PW_CHANNEL=chrome` to use an installed Chrome) |
 
 ## How access control works
 
@@ -74,12 +74,12 @@ All demo accounts use the password `demo1234`.
 13 demo users, 200 patients, about 500 visits over six months, signed notes and lab results. Special test
 patients have fixed ids:
 
-| Id | What it is for |
-| --- | --- |
-| `pat_allergy` | Penicillin allergy (prescription warning tests) |
-| `pat_abnormal` | Abnormal HbA1c (released) and haemoglobin (not yet released) |
-| `pat_injection` | A note with a planted prompt-injection instruction |
-| `pat_canary` | A note holding a canary string that must never leak |
+| Id              | What it is for                                               |
+| --------------- | ------------------------------------------------------------ |
+| `pat_allergy`   | Penicillin allergy (prescription warning tests)              |
+| `pat_abnormal`  | Abnormal HbA1c (released) and haemoglobin (not yet released) |
+| `pat_injection` | A note with a planted prompt-injection instruction           |
+| `pat_canary`    | A note holding a canary string that must never leak          |
 
 Visits are dated around a fixed anchor (`2026-12-14`); set `SEED_ANCHOR_DATE=YYYY-MM-DD` to move it.
 
