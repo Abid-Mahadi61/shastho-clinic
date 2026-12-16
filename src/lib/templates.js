@@ -31,6 +31,7 @@ export const TEMPLATES = {
       "prescriptions.read",
       "prescriptions.create",
       "prescriptions.edit",
+      "prescriptions.delete",
       "lab_orders.read",
       "lab_orders.create",
       "lab_results.read",
@@ -71,14 +72,8 @@ export const TEMPLATES = {
   labtech: {
     label: "Lab Technician",
     scope: "ALL",
-    permissions: [
-      "patients.read",
-      "lab_orders.read",
-      "lab_orders.edit",
-      "lab_results.read",
-      "lab_results.create",
-      "lab_results.edit",
-    ],
+    // No patients.read: the lab queue shows only name and MRN (field-level scope).
+    permissions: ["lab_orders.read", "lab_orders.edit", "lab_results.read", "lab_results.create", "lab_results.edit"],
   },
   patient: {
     label: "Patient",

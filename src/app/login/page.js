@@ -7,7 +7,7 @@ export const metadata = { title: "Sign in · Shastho Clinic (demo)" };
 
 export default async function LoginPage({ searchParams }) {
   if (await getCurrentUser()) redirect("/dashboard");
-  const { next } = await searchParams;
+  const { next, reason } = await searchParams;
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexWrap: "wrap" }}>
       <div
@@ -73,7 +73,7 @@ export default async function LoginPage({ searchParams }) {
           alignItems: "flex-start",
         }}
       >
-        <LoginForm next={typeof next === "string" ? next : ""} />
+        <LoginForm next={typeof next === "string" ? next : ""} reason={typeof reason === "string" ? reason : ""} />
       </div>
     </div>
   );

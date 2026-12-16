@@ -28,3 +28,10 @@ export async function writeAudit({
     },
   });
 }
+
+/** One audit row per clinical module shown on a page, so filters by module stay exact. */
+export async function auditReads(user, modules, { patientId, visitId, breakGlass = false, detail } = {}) {
+  for (const mod of modules) {
+    await writeAudit({ user, action: `${mod}.read`, module: mod, patientId, visitId, breakGlass, detail });
+  }
+}

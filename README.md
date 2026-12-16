@@ -44,17 +44,17 @@ All demo accounts use the password `demo1234`.
 
 ## Commands
 
-| Task                         | Command                                                                 |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| Start everything locally     | `docker compose up`                                                     |
-| Dev server                   | `npm run dev`                                                           |
-| Migrate database             | `npx prisma migrate dev`                                                |
-| Seed synthetic data          | `npm run seed`                                                          |
-| Check the seed is repeatable | `npm run seed:check` (prints a hash per table)                          |
-| Lint                         | `npm run lint`                                                          |
-| Format                       | `npm run format`                                                        |
-| Unit tests                   | `npm test`                                                              |
-| Playwright smoke tests       | `npm run test:e2e` (set `PW_CHANNEL=chrome` to use an installed Chrome) |
+| Task                         | Command                                                                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Start everything locally     | `docker compose up`                                                                                                                       |
+| Dev server                   | `npm run dev`                                                                                                                             |
+| Migrate database             | `npx prisma migrate dev`                                                                                                                  |
+| Seed synthetic data          | `npm run seed`                                                                                                                            |
+| Check the seed is repeatable | `npm run seed:check` (prints a hash per table)                                                                                            |
+| Lint                         | `npm run lint`                                                                                                                            |
+| Format                       | `npm run format`                                                                                                                          |
+| Unit tests                   | `npm test`                                                                                                                                |
+| Playwright tests             | `npm run seed && npm run test:e2e` (needs Mailpit on 1025/8025; `PW_CHANNEL=chrome` or `PW_EXECUTABLE=/path/to/chrome` to pick a browser) |
 
 ## How access control works
 
@@ -67,6 +67,23 @@ All demo accounts use the password `demo1234`.
 - `src/lib/scope.js` turns the user's scope (`ALL`, `DEPARTMENT`, `ASSIGNED`, `OWN`) into a filter applied to
   every patient query.
 - `audit_events` is append-only: the app has no update or delete path, and a database trigger rejects both.
+- Server actions call `guardAction(module, action)` and, for one patient, `guardPatient()` (row-level scope, the
+  IDOR check). A hidden button is never the only protection.
+- Break-glass: a user with the `break_glass` tick who opens a patient outside their scope gets a reason form on the
+  Access denied page. Access lasts 60 minutes, shows a banner and flags every audit row.
+- Database triggers also lock signed notes, released lab results and note addenda.
+
+## Phase 2 modules
+
+| Feature | Where                                                | Notes                                                                                |
+| ------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| F1      | `/login`, `/forgot-password`, `/change-password`     | 5 failures lock 15 minutes; 15-minute idle timeout with a warning; reset via Mailpit |
+| F2      | `/users`, `/users/new`, `/users/[id]`                | Permission grid, scope, templates, copy from user, care teams, deactivate            |
+| F3      | `/patients`, `/patients/new`                         | MRN generated, duplicate warning, search by name/MRN/phone paged at 20               |
+| F4      | `/appointments`, `/appointments/new`, `/visits/[id]` | 15-minute slots, no double booking (unique index), status transitions, 24-hour rule  |
+| F5–F8   | `/visits/[id]`, `/lab`                               | Vitals, SOAP notes with autosave and addenda, prescriptions, lab orders and results  |
+| F9      | `/portal`, `/portal/book`                            | Patient's own appointments, prescriptions and released results only                  |
+| F10     | `/audit`, `/audit/export`                            | Filters and CSV export                                                               |
 
 ## Seed data
 

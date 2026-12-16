@@ -11,7 +11,9 @@ import {
   DEMO_USERS,
   DEPARTMENTS,
   DOCTOR_BY_DEPARTMENT,
+  DRUGS,
   FEMALE_FIRST,
+  FREQUENCIES,
   LAB_TESTS,
   LAST,
   MALE_FIRST,
@@ -201,19 +203,97 @@ function buildClinical(visits) {
   return { notes, labOrders, labResults };
 }
 
+// Phase 2 data uses its own random stream, so the phase 1 tables stay identical.
+const rand2 = mulberry32(20261216);
+const int2 = (min, max) => min + Math.floor(rand2() * (max - min + 1));
+const pick2 = (list) => list[Math.floor(rand2() * list.length)];
+
+function buildVitals(visits) {
+  const vitals = [];
+  for (const visit of visits) {
+    if (visit.status !== "COMPLETED") continue;
+    const child = visit.departmentId === "dep_ped";
+    const high = visit.patientId === "pat_abnormal";
+    const heightCm = child ? int2(95, 160) : int2(148, 182);
+    const weightKg = child ? int2(15, 50) : int2(45, 92);
+    const bmi = Math.round((weightKg / (heightCm / 100) ** 2) * 10) / 10;
+    const v = {
+      id: `vit_${visit.id.slice(4)}`,
+      visitId: visit.id,
+      systolic: high ? 156 : int2(100, 135),
+      diastolic: high ? 98 : int2(62, 86),
+      heartRate: int2(62, 96),
+      temperatureC: round1(36.2 + rand2() * 1.1),
+      spo2: int2(95, 99),
+      weightKg,
+      heightCm,
+      bmi,
+      recordedById: visit.departmentId === "dep_ped" ? "usr_nurse2" : "usr_nurse1",
+      recordedAt: visit.startsAt,
+    };
+    vitals.push({ ...v, abnormal: abnormalVitals(v) });
+  }
+  return vitals;
+}
+
+// Same normal ranges as src/lib/vitals.js.
+function abnormalVitals(v) {
+  const out = [];
+  if (v.systolic < 90 || v.systolic > 139) out.push("systolic");
+  if (v.diastolic < 60 || v.diastolic > 89) out.push("diastolic");
+  if (v.heartRate < 60 || v.heartRate > 100) out.push("heartRate");
+  if (v.temperatureC < 36.1 || v.temperatureC > 37.5) out.push("temperatureC");
+  if (v.spo2 < 95) out.push("spo2");
+  if (v.bmi < 18.5 || v.bmi > 24.9) out.push("bmi");
+  return out;
+}
+
+function buildPrescriptions(visits, notes) {
+  const noted = new Set(notes.map((n) => n.visitId));
+  const safe = DRUGS.filter((d) => d.allergyGroups.length === 0);
+  const out = [];
+  for (const visit of visits) {
+    if (!noted.has(visit.id)) continue;
+    const special = visit.patientId === "pat_allergy" || visit.patientId === "pat_abnormal";
+    if (!special && rand2() > 0.35) continue;
+    const drug = visit.patientId === "pat_abnormal" ? DRUGS.find((d) => d.id === "drg_metf") : pick2(safe);
+    const durationDays = special ? 180 : pick2([5, 7, 14, 30]);
+    const ended = visit.endsAt.getTime() + durationDays * DAY < ANCHOR.getTime();
+    out.push({
+      id: `rx_${visit.id.slice(4)}`,
+      visitId: visit.id,
+      patientId: visit.patientId,
+      drugId: drug.id,
+      dose: "1 tablet",
+      frequency: pick2(FREQUENCIES.slice(0, 3)),
+      durationDays,
+      instructions: "Take after food.",
+      status: ended ? "COMPLETED" : "ACTIVE",
+      prescribedById: visit.doctorId,
+      createdAt: visit.endsAt,
+      updatedAt: visit.endsAt,
+    });
+  }
+  return out;
+}
+
 async function main() {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   try {
     const patients = buildPatients();
     const visits = buildVisits(patients);
     const { notes, labOrders, labResults } = buildClinical(visits);
+    const vitals = buildVitals(visits);
+    const prescriptions = buildPrescriptions(visits, notes);
+    const doctorOfVisit = Object.fromEntries(visits.map((v) => [v.id, v.doctorId]));
     const passwordHash = bcrypt.hashSync(DEMO_PASSWORD, DEMO_SALT);
 
     await prisma.$transaction(
       async (tx) => {
         // TRUNCATE is the only way rows leave audit_events: the reset of the whole demo.
         await tx.$executeRawUnsafe(
-          `TRUNCATE audit_events, lab_results, lab_orders, clinical_notes, visits, allergies, care_team_members,
+          `TRUNCATE audit_events, break_glass_grants, password_reset_tokens, prescriptions, drugs, lab_tests, vitals,
+           note_addenda, lab_results, lab_orders, clinical_notes, visits, allergies, care_team_members,
            sessions, user_permissions, users, patients, departments RESTART IDENTITY CASCADE`,
         );
         await tx.department.createMany({ data: DEPARTMENTS });
@@ -255,14 +335,29 @@ async function main() {
         await tx.clinicalNote.createMany({
           data: notes.map((x) => ({ ...x, createdAt: x.signedAt, updatedAt: x.signedAt })),
         });
-        await tx.labOrder.createMany({ data: labOrders });
-        await tx.labResult.createMany({ data: labResults });
+        await tx.labOrder.createMany({
+          data: labOrders.map((o) => ({ ...o, orderedById: doctorOfVisit[o.visitId] })),
+        });
+        await tx.labResult.createMany({
+          data: labResults.map((r) => ({
+            ...r,
+            enteredById: "usr_lab1",
+            releasedById: r.releasedAt ? doctorOfVisit[`vis_${r.labOrderId.slice(4, 9)}`] : null,
+          })),
+        });
+        await tx.labTest.createMany({
+          data: LAB_TESTS.map((t) => ({ code: t.code, name: t.name, unit: t.unit, refLow: t.low, refHigh: t.high })),
+        });
+        await tx.drug.createMany({ data: DRUGS });
+        await tx.vitals.createMany({ data: vitals.map((v) => ({ ...v, updatedAt: v.recordedAt })) });
+        await tx.prescription.createMany({ data: prescriptions });
       },
       { timeout: 60_000 },
     );
     console.log(
       `Seeded ${DEPARTMENTS.length} departments, ${DEMO_USERS.length} users, ${patients.length} patients, ` +
-        `${visits.length} visits, ${notes.length} notes, ${labResults.length} lab results.`,
+        `${visits.length} visits, ${notes.length} notes, ${labResults.length} lab results, ` +
+        `${vitals.length} vitals, ${prescriptions.length} prescriptions.`,
     );
   } finally {
     await prisma.$disconnect();

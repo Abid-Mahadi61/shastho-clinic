@@ -13,6 +13,10 @@ const TABLES = [
   "clinical_notes",
   "lab_orders",
   "lab_results",
+  "lab_tests",
+  "drugs",
+  "vitals",
+  "prescriptions",
 ];
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
