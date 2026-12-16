@@ -1,10 +1,16 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { login } from "@/app/actions/auth";
 import DemoAccountList from "./DemoAccountList";
 
-export default function LoginForm({ next }) {
+const REASONS = {
+  idle: { tone: "warn", text: "You were signed out after 15 minutes without activity. Sign in again to continue." },
+  reset: { tone: "ok", text: "Your password was changed. Sign in with the new one." },
+};
+
+export default function LoginForm({ next, reason }) {
   const [state, formAction, pending] = useActionState(login, null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,6 +38,11 @@ export default function LoginForm({ next }) {
         }}
       >
         <h2 style={{ fontSize: 24 }}>Sign in</h2>
+        {!error && REASONS[reason] && (
+          <div data-testid={`login-reason-${reason}`} role="status" className={`notice notice-${REASONS[reason].tone}`}>
+            {REASONS[reason].text}
+          </div>
+        )}
         {error && (
           <div
             data-testid="login-error-message"
@@ -100,6 +111,9 @@ export default function LoginForm({ next }) {
         >
           {pending ? "Signing in…" : "Sign in"}
         </button>
+        <Link href="/forgot-password" data-testid="login-forgot-link" style={{ fontSize: 14, alignSelf: "flex-start" }}>
+          Forgot your password?
+        </Link>
       </form>
       <DemoAccountList onUse={useAccount} />
     </div>

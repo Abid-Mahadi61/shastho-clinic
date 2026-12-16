@@ -15,3 +15,5 @@ services:
         value: mock
       - key: SEED_IF_EMPTY
         value: "1"
+      - key: APP_URL
+        sync: false # the live URL, used in password reset links
