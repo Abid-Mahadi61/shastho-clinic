@@ -73,13 +73,7 @@ export const TEMPLATES = {
     label: "Lab Technician",
     scope: "ALL",
     // No patients.read: the lab queue shows only name and MRN (field-level scope).
-    permissions: [
-      "lab_orders.read",
-      "lab_orders.edit",
-      "lab_results.read",
-      "lab_results.create",
-      "lab_results.edit",
-    ],
+    permissions: ["lab_orders.read", "lab_orders.edit", "lab_results.read", "lab_results.create", "lab_results.edit"],
   },
   patient: {
     label: "Patient",
