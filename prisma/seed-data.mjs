@@ -235,5 +235,4 @@ export const DRUGS = [
   { id: "drg_foli", name: "Folic acid", form: "Tablet", strength: "5 mg", allergyGroups: [] },
 ];
 
-// Plain-language frequencies offered in the prescription form.
-export const FREQUENCIES = ["Once daily", "Twice daily", "Three times daily", "Four times daily", "At night", "As needed"];
+export { FREQUENCIES } from "../src/lib/frequencies.js";
