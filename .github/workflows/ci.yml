@@ -25,9 +25,16 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U shastho -d shastho"
           --health-interval 5s --health-timeout 5s --health-retries 20
+      # Password reset emails land here; the F1 test reads them through the API on 8025.
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ["1025:1025", "8025:8025"]
     env:
       DATABASE_URL: postgresql://shastho:shastho@localhost:5432/shastho
       AI_MODE: mock
+      SMTP_HOST: localhost
+      SMTP_PORT: "1025"
+      APP_URL: http://localhost:3000
       COOKIE_INSECURE: "1"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:

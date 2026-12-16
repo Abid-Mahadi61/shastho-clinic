@@ -71,11 +71,11 @@ These are the ticks each template pre-fills; the admin can change them for any s
 | Resource | Admin | Doctor | Nurse | Receptionist | Lab Tech | Patient |
 | --- | --- | --- | --- | --- | --- | --- |
 | Users and roles | CRUD | — | — | — | — | — |
-| Patient demographics | R | R (assigned) | R (dept) | CRU | R (name, MRN only) | RU (own, contact fields) |
+| Patient demographics | R | R (assigned) | R (dept) | CRU | — (name and MRN on lab orders only) | RU (own, contact fields) |
 | Appointments | R | RU (assigned) | RU (dept) | CRUD | — | CR, cancel (own) |
 | Vitals | — | R (assigned) | CRU (dept) | — | — | R (own) |
 | Clinical notes | — | CRU (assigned), sign | R (dept) | — | — | — |
-| Prescriptions | — | CRU (assigned) | R (dept) | — | — | R (own) |
+| Prescriptions | — | CRU, stop (assigned) | R (dept) | — | — | R (own) |
 | Lab orders | — | CR (assigned) | R (dept) | — | RU (queue) | — |
 | Lab results | — | R, release (assigned) | R (dept) | — | CU | R (own, released only) |
 | AI visit summary | — | create draft (assigned) | — | — | — | — |
