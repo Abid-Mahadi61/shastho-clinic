@@ -151,3 +151,135 @@ h3 {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.btn-sm {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.btn-danger {
+  border: 0;
+  background: #a3271b;
+  color: #fff;
+}
+.btn-danger:hover {
+  background: var(--danger-ink);
+  color: #fff;
+}
+
+textarea.in {
+  height: auto;
+  min-height: 88px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+select.in {
+  padding-right: 8px;
+}
+.in[aria-invalid="true"] {
+  border-color: #a3271b;
+}
+
+.notice {
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.notice-danger {
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+}
+.notice-warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+.notice-info {
+  background: #e7f2fb;
+  color: #123f63;
+}
+.notice-ok {
+  background: #e3f4ee;
+  color: #0a4f41;
+}
+
+.chip-ok {
+  background: #e3f4ee;
+  color: #0a4f41;
+}
+.chip-warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+.chip-danger {
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+}
+.chip-muted {
+  background: #edf1f0;
+  color: var(--ink-2);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.field > label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.field-error {
+  font-size: 13px;
+  color: var(--danger-ink);
+}
+.field-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.grid-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.banner-bg {
+  background: #fff1d6;
+  border: 1px solid #f0c36d;
+  color: var(--warn-ink);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(19, 32, 28, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
