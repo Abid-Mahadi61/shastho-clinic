@@ -215,3 +215,25 @@ export const LAB_TESTS = [
   { code: "TSH", name: "TSH", unit: "mIU/L", low: 0.4, high: 4.0, normal: [0.8, 3.5] },
   { code: "CREAT", name: "Creatinine", unit: "mg/dL", low: 0.6, high: 1.2, normal: [0.7, 1.1] },
 ];
+
+// Drug catalogue (F7). allergyGroups are matched against a patient's recorded allergies.
+export const DRUGS = [
+  { id: "drg_amox", name: "Amoxicillin", form: "Capsule", strength: "500 mg", allergyGroups: ["Penicillin"] },
+  { id: "drg_clox", name: "Flucloxacillin", form: "Capsule", strength: "250 mg", allergyGroups: ["Penicillin"] },
+  { id: "drg_cefi", name: "Cefixime", form: "Tablet", strength: "200 mg", allergyGroups: ["Cephalosporin"] },
+  { id: "drg_azit", name: "Azithromycin", form: "Tablet", strength: "500 mg", allergyGroups: ["Macrolide"] },
+  { id: "drg_para", name: "Paracetamol", form: "Tablet", strength: "500 mg", allergyGroups: [] },
+  { id: "drg_ibup", name: "Ibuprofen", form: "Tablet", strength: "400 mg", allergyGroups: ["NSAID"] },
+  { id: "drg_metf", name: "Metformin", form: "Tablet", strength: "500 mg", allergyGroups: [] },
+  { id: "drg_amlo", name: "Amlodipine", form: "Tablet", strength: "5 mg", allergyGroups: [] },
+  { id: "drg_losa", name: "Losartan", form: "Tablet", strength: "50 mg", allergyGroups: [] },
+  { id: "drg_omep", name: "Omeprazole", form: "Capsule", strength: "20 mg", allergyGroups: [] },
+  { id: "drg_salb", name: "Salbutamol", form: "Inhaler", strength: "100 mcg", allergyGroups: [] },
+  { id: "drg_ceti", name: "Cetirizine", form: "Tablet", strength: "10 mg", allergyGroups: [] },
+  { id: "drg_ferr", name: "Ferrous sulfate", form: "Tablet", strength: "200 mg", allergyGroups: [] },
+  { id: "drg_levo", name: "Levothyroxine", form: "Tablet", strength: "50 mcg", allergyGroups: [] },
+  { id: "drg_foli", name: "Folic acid", form: "Tablet", strength: "5 mg", allergyGroups: [] },
+];
+
+// Plain-language frequencies offered in the prescription form.
+export const FREQUENCIES = ["Once daily", "Twice daily", "Three times daily", "Four times daily", "At night", "As needed"];
