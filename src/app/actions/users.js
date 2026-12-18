@@ -87,6 +87,9 @@ function snapshot(u) {
 export async function createUser(_prev, formData) {
   const { user: actor, denied } = await guardAction("users", "manage");
   if (denied) return denied;
+  // The New user page needs users.create too; the action must not be looser than the page.
+  const { denied: cannotCreate } = await guardAction("users", "create");
+  if (cannotCreate) return cannotCreate;
   const parsed = createSchema.safeParse(readForm(formData));
   if (!parsed.success) return fromZodError(parsed.error);
   const data = parsed.data;

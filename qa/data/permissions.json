@@ -1,0 +1,159 @@
+{
+  "_about": "Permission sets for the generated RBAC tests: each role template, plus edge cases. Permission names match the app (module.action). Create, edit and delete imply read.",
+  "sets": [
+    {
+      "id": "admin",
+      "label": "Clinic Admin template",
+      "scope": "ALL",
+      "permissions": [
+        "users.read",
+        "users.create",
+        "users.edit",
+        "users.delete",
+        "users.manage",
+        "patients.read",
+        "appointments.read",
+        "audit.read"
+      ]
+    },
+    {
+      "id": "doctor",
+      "label": "Doctor template",
+      "scope": "ASSIGNED",
+      "permissions": [
+        "patients.read",
+        "appointments.read",
+        "appointments.edit",
+        "vitals.read",
+        "notes.read",
+        "notes.create",
+        "notes.edit",
+        "notes.sign",
+        "prescriptions.read",
+        "prescriptions.create",
+        "prescriptions.edit",
+        "prescriptions.delete",
+        "lab_orders.read",
+        "lab_orders.create",
+        "lab_results.read",
+        "lab_results.release",
+        "ai.use",
+        "break_glass"
+      ]
+    },
+    {
+      "id": "nurse",
+      "label": "Nurse template",
+      "scope": "DEPARTMENT",
+      "permissions": [
+        "patients.read",
+        "appointments.read",
+        "appointments.edit",
+        "vitals.read",
+        "vitals.create",
+        "vitals.edit",
+        "notes.read",
+        "prescriptions.read",
+        "lab_orders.read",
+        "lab_results.read"
+      ]
+    },
+    {
+      "id": "receptionist",
+      "label": "Receptionist template",
+      "scope": "ALL",
+      "permissions": [
+        "patients.read",
+        "patients.create",
+        "patients.edit",
+        "appointments.read",
+        "appointments.create",
+        "appointments.edit",
+        "appointments.delete"
+      ]
+    },
+    {
+      "id": "labtech",
+      "label": "Lab Technician template",
+      "scope": "ALL",
+      "permissions": [
+        "lab_orders.read",
+        "lab_orders.edit",
+        "lab_results.read",
+        "lab_results.create",
+        "lab_results.edit"
+      ]
+    },
+    {
+      "id": "patient",
+      "label": "Patient template",
+      "scope": "OWN",
+      "permissions": [
+        "patients.read",
+        "patients.edit",
+        "appointments.read",
+        "appointments.create",
+        "appointments.delete",
+        "vitals.read",
+        "prescriptions.read",
+        "lab_results.read"
+      ]
+    },
+    { "id": "blank", "label": "Blank template (no ticks)", "scope": "ASSIGNED", "permissions": [] },
+    {
+      "id": "read-only",
+      "label": "Edge case: Read on every module, nothing else",
+      "scope": "ALL",
+      "permissions": [
+        "patients.read",
+        "appointments.read",
+        "vitals.read",
+        "notes.read",
+        "prescriptions.read",
+        "lab_orders.read",
+        "lab_results.read"
+      ]
+    },
+    {
+      "id": "create-without-delete",
+      "label": "Edge case: Create and Edit without Delete",
+      "scope": "ALL",
+      "permissions": [
+        "patients.create",
+        "patients.edit",
+        "appointments.create",
+        "appointments.edit",
+        "prescriptions.create",
+        "prescriptions.edit",
+        "lab_orders.create"
+      ]
+    },
+    {
+      "id": "results-read-no-release",
+      "label": "Edge case: Lab results Read without Release",
+      "scope": "ALL",
+      "permissions": ["appointments.read", "lab_orders.read", "lab_results.read"]
+    },
+    {
+      "id": "doctor-no-sign",
+      "label": "Edge case: Doctor without Sign notes",
+      "scope": "ASSIGNED",
+      "permissions": [
+        "patients.read",
+        "appointments.read",
+        "notes.read",
+        "notes.create",
+        "notes.edit",
+        "prescriptions.read",
+        "lab_orders.read",
+        "lab_results.read"
+      ]
+    },
+    {
+      "id": "manage-without-create",
+      "label": "Edge case: Manage users without Create or Delete",
+      "scope": "ALL",
+      "permissions": ["users.manage", "users.read", "users.edit"]
+    }
+  ]
+}

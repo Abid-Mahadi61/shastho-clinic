@@ -1,0 +1,32 @@
+{
+  "name": "shastho-clinic-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright test framework for the Shastho Clinic demo app: page objects, generated RBAC tests, database checks and accessibility.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:pr": "playwright test --project=setup --project=admin --project=rbac --project=validation --project=db --project=ui --grep-invert @nightly",
+    "test:nightly": "playwright test",
+    "test:rbac": "playwright test --project=setup --project=rbac",
+    "test:a11y": "playwright test --project=setup --project=a11y",
+    "report": "playwright show-report",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0",
+    "eslint-plugin-playwright": "^2.12.3",
+    "globals": "^17.15.0",
+    "pg": "^8.13.0",
+    "prettier": "^3.3.0"
+  }
+}

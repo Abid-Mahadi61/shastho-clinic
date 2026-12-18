@@ -1,0 +1,260 @@
+{
+  "_about": "Where each permission shows up in the app. A probe is visible exactly when the user holds every permission in 'requires' (implied reads count). staffOnly probes are never visible to a Patient login (OWN scope); ownOnly probes only to a Patient login. Placeholders: {patientId}, {visitId}, {bookedVisitId}, {otherUserId}.",
+  "pages": [
+    { "id": "users-list", "path": "/users", "requires": ["users.manage"], "shows": "users-heading" },
+    {
+      "id": "users-new",
+      "path": "/users/new",
+      "requires": ["users.manage", "users.create"],
+      "shows": "users-new-heading"
+    },
+    {
+      "id": "patients-list",
+      "path": "/patients",
+      "requires": ["patients.read"],
+      "shows": "patients-heading",
+      "staffOnly": true
+    },
+    {
+      "id": "patients-new",
+      "path": "/patients/new",
+      "requires": ["patients.create"],
+      "shows": "patients-new-heading",
+      "staffOnly": true
+    },
+    {
+      "id": "patient-record",
+      "path": "/patients/{patientId}",
+      "requires": ["patients.read"],
+      "shows": "patient-heading",
+      "staffOnly": true,
+      "auditAllowed": "patients.read"
+    },
+    {
+      "id": "patient-edit",
+      "path": "/patients/{patientId}/edit",
+      "requires": ["patients.edit"],
+      "shows": "patients-edit-heading",
+      "staffOnly": true
+    },
+    {
+      "id": "appointments-list",
+      "path": "/appointments",
+      "requires": ["appointments.read"],
+      "shows": "appointments-heading",
+      "staffOnly": true
+    },
+    {
+      "id": "booking",
+      "path": "/appointments/new?patientId={patientId}",
+      "requires": ["appointments.create"],
+      "shows": "booking-heading",
+      "staffOnly": true
+    },
+    {
+      "id": "visit",
+      "path": "/visits/{visitId}",
+      "requires": ["appointments.read"],
+      "shows": "visit-heading",
+      "staffOnly": true
+    },
+    {
+      "id": "lab-queue",
+      "path": "/lab",
+      "requires": ["lab_orders.read"],
+      "shows": "labs-queue-heading",
+      "staffOnly": true
+    },
+    { "id": "audit", "path": "/audit", "requires": ["audit.read"], "shows": "audit-heading" },
+    { "id": "portal", "path": "/portal", "requires": [], "shows": "portal-heading", "ownOnly": true }
+  ],
+  "controls": [
+    { "path": "/dashboard", "testId": "nav-users", "requires": ["users.manage"] },
+    { "path": "/dashboard", "testId": "nav-patients", "requires": ["patients.read"], "staffOnly": true },
+    { "path": "/dashboard", "testId": "nav-appointments", "requires": ["appointments.read"], "staffOnly": true },
+    { "path": "/dashboard", "testId": "nav-lab", "requires": ["lab_orders.read"], "staffOnly": true },
+    { "path": "/dashboard", "testId": "nav-audit", "requires": ["audit.read"] },
+    { "path": "/users", "testId": "users-new-button", "requires": ["users.manage", "users.create"] },
+    {
+      "path": "/users/{otherUserId}",
+      "testId": "users-deactivate-button",
+      "requires": ["users.manage", "users.delete"]
+    },
+    {
+      "path": "/patients",
+      "testId": "patients-register-button",
+      "requires": ["patients.read", "patients.create"],
+      "staffOnly": true
+    },
+    {
+      "path": "/patients/{patientId}",
+      "testId": "patient-edit-button",
+      "requires": ["patients.read", "patients.edit"],
+      "staffOnly": true
+    },
+    {
+      "path": "/patients/{patientId}",
+      "testId": "patient-book-button",
+      "requires": ["patients.read", "appointments.create"],
+      "staffOnly": true
+    },
+    {
+      "path": "/patients/{patientId}",
+      "testId": "patient-visits",
+      "requires": ["patients.read", "appointments.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/patients/{patientId}",
+      "testId": "patient-prescriptions",
+      "requires": ["patients.read", "prescriptions.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/patients/{patientId}",
+      "testId": "patient-lab-results",
+      "requires": ["patients.read", "lab_results.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/appointments",
+      "testId": "appointments-book-button",
+      "requires": ["appointments.read", "appointments.create"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "visit-patient-link",
+      "requires": ["appointments.read", "patients.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "appointments-status-form",
+      "requires": ["appointments.read", "appointments.edit"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "vitals-section",
+      "requires": ["appointments.read", "vitals.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "vitals-form",
+      "requires": ["appointments.read", "vitals.create"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "notes-section",
+      "requires": ["appointments.read", "notes.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "notes-editor",
+      "requires": ["appointments.read", "notes.create"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "notes-sign-button",
+      "requires": ["appointments.read", "notes.create", "notes.sign"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "rx-section",
+      "requires": ["appointments.read", "prescriptions.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "rx-form",
+      "requires": ["appointments.read", "prescriptions.create"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "rx-complete-button",
+      "requires": ["appointments.read", "prescriptions.edit"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "rx-stop-form",
+      "requires": ["appointments.read", "prescriptions.delete"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "labs-section",
+      "requires": ["appointments.read", "lab_orders.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "labs-order-form",
+      "requires": ["appointments.read", "lab_orders.create"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "labs-cancel-form",
+      "requires": ["appointments.read", "lab_orders.delete"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "labs-result-value",
+      "requires": ["appointments.read", "lab_orders.read", "lab_results.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{visitId}",
+      "testId": "labs-release-button",
+      "requires": ["appointments.read", "lab_orders.read", "lab_results.release"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{bookedVisitId}",
+      "testId": "appointments-reschedule-form",
+      "requires": ["appointments.read", "appointments.edit", "appointments.create"],
+      "staffOnly": true
+    },
+    {
+      "path": "/visits/{bookedVisitId}",
+      "testId": "appointments-cancel-form",
+      "requires": ["appointments.read", "appointments.delete"],
+      "staffOnly": true
+    },
+    {
+      "path": "/lab",
+      "testId": "labs-result-form",
+      "requires": ["lab_orders.read"],
+      "requiresAny": ["lab_results.create", "lab_results.edit"],
+      "staffOnly": true
+    },
+    { "path": "/audit", "testId": "audit-export-button", "requires": ["audit.read"] },
+    {
+      "path": "/portal",
+      "testId": "portal-book-button",
+      "requires": ["appointments.create"],
+      "ownOnly": true
+    },
+    {
+      "path": "/portal",
+      "testId": "portal-prescriptions",
+      "requires": ["prescriptions.read"],
+      "ownOnly": true
+    },
+    {
+      "path": "/portal",
+      "testId": "portal-lab-results",
+      "requires": ["lab_results.read"],
+      "ownOnly": true
+    }
+  ]
+}

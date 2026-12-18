@@ -19,7 +19,6 @@ export default function DemoAccountList({ onUse }) {
           type="button"
           onClick={() => onUse(account, DEMO_PASSWORD)}
           data-testid={`login-demo-account-${account.key}`}
-          aria-label={`Use the ${account.label} demo account`}
           style={{
             display: "flex",
             alignItems: "center",
