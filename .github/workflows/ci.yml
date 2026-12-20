@@ -54,6 +54,8 @@ jobs:
         run: |
           npx prisma migrate deploy
           npm run seed
+      - name: AI harness passes on every seed visit (mock mode)
+        run: npm run ai:seed-check
       - name: Build
         run: npm run build
       - name: Install Playwright browser

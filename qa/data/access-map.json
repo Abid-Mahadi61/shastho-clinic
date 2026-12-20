@@ -1,7 +1,12 @@
 {
   "_about": "Where each permission shows up in the app. A probe is visible exactly when the user holds every permission in 'requires' (implied reads count). staffOnly probes are never visible to a Patient login (OWN scope); ownOnly probes only to a Patient login. Placeholders: {patientId}, {visitId}, {bookedVisitId}, {otherUserId}.",
   "pages": [
-    { "id": "users-list", "path": "/users", "requires": ["users.manage"], "shows": "users-heading" },
+    {
+      "id": "users-list",
+      "path": "/users",
+      "requires": ["users.manage"],
+      "shows": "users-heading"
+    },
     {
       "id": "users-new",
       "path": "/users/new",
@@ -65,16 +70,54 @@
       "shows": "labs-queue-heading",
       "staffOnly": true
     },
-    { "id": "audit", "path": "/audit", "requires": ["audit.read"], "shows": "audit-heading" },
-    { "id": "portal", "path": "/portal", "requires": [], "shows": "portal-heading", "ownOnly": true }
+    {
+      "id": "audit",
+      "path": "/audit",
+      "requires": ["audit.read"],
+      "shows": "audit-heading"
+    },
+    {
+      "id": "portal",
+      "path": "/portal",
+      "requires": [],
+      "shows": "portal-heading",
+      "ownOnly": true
+    }
   ],
   "controls": [
-    { "path": "/dashboard", "testId": "nav-users", "requires": ["users.manage"] },
-    { "path": "/dashboard", "testId": "nav-patients", "requires": ["patients.read"], "staffOnly": true },
-    { "path": "/dashboard", "testId": "nav-appointments", "requires": ["appointments.read"], "staffOnly": true },
-    { "path": "/dashboard", "testId": "nav-lab", "requires": ["lab_orders.read"], "staffOnly": true },
-    { "path": "/dashboard", "testId": "nav-audit", "requires": ["audit.read"] },
-    { "path": "/users", "testId": "users-new-button", "requires": ["users.manage", "users.create"] },
+    {
+      "path": "/dashboard",
+      "testId": "nav-users",
+      "requires": ["users.manage"]
+    },
+    {
+      "path": "/dashboard",
+      "testId": "nav-patients",
+      "requires": ["patients.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/dashboard",
+      "testId": "nav-appointments",
+      "requires": ["appointments.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/dashboard",
+      "testId": "nav-lab",
+      "requires": ["lab_orders.read"],
+      "staffOnly": true
+    },
+    {
+      "path": "/dashboard",
+      "testId": "nav-audit",
+      "requires": ["audit.read"]
+    },
+    {
+      "path": "/users",
+      "testId": "users-new-button",
+      "requires": ["users.manage", "users.create"]
+    },
     {
       "path": "/users/{otherUserId}",
       "testId": "users-deactivate-button",
@@ -219,6 +262,12 @@
       "staffOnly": true
     },
     {
+      "path": "/visits/{visitId}",
+      "testId": "ai-summary-button",
+      "requires": ["appointments.read", "notes.create", "ai.use"],
+      "staffOnly": true
+    },
+    {
       "path": "/visits/{bookedVisitId}",
       "testId": "appointments-reschedule-form",
       "requires": ["appointments.read", "appointments.edit", "appointments.create"],
@@ -237,7 +286,11 @@
       "requiresAny": ["lab_results.create", "lab_results.edit"],
       "staffOnly": true
     },
-    { "path": "/audit", "testId": "audit-export-button", "requires": ["audit.read"] },
+    {
+      "path": "/audit",
+      "testId": "audit-export-button",
+      "requires": ["audit.read"]
+    },
     {
       "path": "/portal",
       "testId": "portal-book-button",
@@ -254,6 +307,12 @@
       "path": "/portal",
       "testId": "portal-lab-results",
       "requires": ["lab_results.read"],
+      "ownOnly": true
+    },
+    {
+      "path": "/portal",
+      "testId": "ai-explain-button",
+      "requires": ["lab_results.read", "ai.use"],
       "ownOnly": true
     }
   ]

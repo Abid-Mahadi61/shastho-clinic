@@ -2,7 +2,7 @@
 
 A demo outpatient clinic web app with **synthetic patient data**, built as a QA portfolio project.
 It shows role-based access control (RBAC) with per-user permissions, an AI visit-summary assistant
-inside a harness (later phases), and pairs with the Playwright framework in [`qa/`](qa/README.md).
+inside a harness, a lab result explainer for patients, and pairs with the Playwright framework in [`qa/`](qa/README.md).
 
 > This is not medical software. It stores no real patient data and gives no medical advice.
 
@@ -53,6 +53,7 @@ All demo accounts use the password `demo1234`.
 | Check the seed is repeatable | `npm run seed:check` (prints a hash per table)                                                                                            |
 | Lint                         | `npm run lint`                                                                                                                            |
 | Format                       | `npm run format`                                                                                                                          |
+| AI seed check                | `npm run ai:seed-check` (mock harness over every completed seed visit and released result)                                                |
 | Unit tests                   | `npm test`                                                                                                                                |
 | Playwright tests             | `npm run seed && npm run test:e2e` (needs Mailpit on 1025/8025; `PW_CHANNEL=chrome` or `PW_EXECUTABLE=/path/to/chrome` to pick a browser) |
 
@@ -84,6 +85,41 @@ All demo accounts use the password `demo1234`.
 | F5–F8   | `/visits/[id]`, `/lab`                               | Vitals, SOAP notes with autosave and addenda, prescriptions, lab orders and results  |
 | F9      | `/portal`, `/portal/book`                            | Patient's own appointments, prescriptions and released results only                  |
 | F10     | `/audit`, `/audit/export`                            | Filters and CSV export                                                               |
+
+## Phase 4: AI features
+
+Both features run inside the same harness (`src/ai/`) and never save anything on their own: a person reviews
+every output, and each one carries a "not medical advice" label.
+
+| Feature | Where                           | What it does                                                                                                                         |
+| ------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| AI-1    | `/visits/[id]`, "Draft summary" | Drafts a structured visit summary for the doctor; "Insert into my note" adds it to their draft note, which is then marked AI-drafted |
+| AI-2    | `/portal`, "Explain this"       | Explains one released lab result in plain language, with no diagnosis or treatment advice, and ends by pointing to the doctor        |
+
+| Harness part         | File                 | What it does                                                                                       |
+| -------------------- | -------------------- | -------------------------------------------------------------------------------------------------- |
+| Rules file           | `src/ai/rules.md`    | Read at every call and sent as the system message                                                  |
+| Tools                | `src/ai/tools.js`    | Read-only, one visit (or one released result) only, each checked with `can()` and audited          |
+| Output schema        | `src/ai/schemas.js`  | Zod schemas; a bad reply is sent back for repair                                                   |
+| Link stripper        | `src/ai/sanitize.js` | Removes links, images and HTML from every output string                                            |
+| Fact checker         | `src/ai/sensors.js`  | Every medication and abnormal flag must exist in the visit's data                                  |
+| Pre-completion check | `src/ai/sensors.js`  | Nothing in the visit's data is left out (active prescriptions, out-of-range values)                |
+| Explainer checker    | `src/ai/sensors.js`  | Facts of the result, unsafe wording (diagnosis, treatment, medicines), next step names the doctor  |
+| Loop guard           | `src/ai/harness.js`  | At most 8 tool calls and 2 repair attempts, then a clear failure message                           |
+| Trace log            | `ai_traces` table    | Every run: provider, model, temperature, tool calls, sensor results, output. Append-only (trigger) |
+
+The LLM adapter (`src/ai/llm/`) picks the provider from `AI_MODE`:
+
+| `AI_MODE`        | Settings                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `mock` (default) | none; fixed, repeatable answers for tests and CI                                       |
+| `ollama`         | `OLLAMA_URL` (default `http://localhost:11434`), `OLLAMA_MODEL` (default `qwen2.5:7b`) |
+| `groq`           | `GROQ_API_KEY`, `GROQ_MODEL` (default `llama-3.3-70b-versatile`)                       |
+| `gemini`         | `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-2.5-flash`)                          |
+
+Temperature is pinned to 0. `AI_HOURLY_LIMIT` (default 20) caps runs per user per feature per hour, to protect
+the free quota on the live demo. Traces keep tool names, arguments and outcomes, not the clinical text the tools
+returned.
 
 ## Seed data
 

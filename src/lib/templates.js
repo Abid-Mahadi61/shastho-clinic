@@ -87,6 +87,8 @@ export const TEMPLATES = {
       "vitals.read",
       "prescriptions.read",
       "lab_results.read",
+      // AI-2: "Explain this" on their own released results.
+      "ai.use",
     ],
   },
   blank: { label: "Blank", scope: "ASSIGNED", permissions: [] },

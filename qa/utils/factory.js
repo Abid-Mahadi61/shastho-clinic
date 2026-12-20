@@ -177,9 +177,15 @@ export async function addLabOrder({ visitId, testCode = "HB", result = null, val
 
 /**
  * A clinical scene for access tests: a patient in a department, an in-clinic visit with
- * an active prescription, a lab order waiting for the lab and a result waiting for release.
+ * an active prescription, a lab order waiting for the lab and a result waiting for release
+ * (plus a released result with `released: true`).
  */
-export async function makeClinicalScene({ departmentId = "dep_med", doctorId = "usr_doctor1", careTeam = [] } = {}) {
+export async function makeClinicalScene({
+  departmentId = "dep_med",
+  doctorId = "usr_doctor1",
+  careTeam = [],
+  released = false,
+} = {}) {
   const patient = await makePatient({ departmentId, careTeam: [doctorId, ...careTeam] });
   const visit = await makeVisit({ patientId: patient.id, doctorId, departmentId, status: "IN_CONSULTATION" });
   const bookedVisit = await makeVisit({
@@ -192,5 +198,9 @@ export async function makeClinicalScene({ departmentId = "dep_med", doctorId = "
   const rx = await addPrescription({ visitId: visit.id, patientId: patient.id, byId: doctorId });
   const pendingOrder = await addLabOrder({ visitId: visit.id, testCode: "TSH" });
   const enteredOrder = await addLabOrder({ visitId: visit.id, testCode: "HB", result: "ENTERED" });
-  return { patient, visit, bookedVisit, rx, pendingOrder, enteredOrder };
+  // released: also a released result, so a Patient login's portal can offer "Explain this" (AI-2).
+  const releasedOrder = released
+    ? await addLabOrder({ visitId: visit.id, testCode: "TSH", result: "RELEASED", value: 2.1 })
+    : null;
+  return { patient, visit, bookedVisit, rx, pendingOrder, enteredOrder, releasedOrder };
 }

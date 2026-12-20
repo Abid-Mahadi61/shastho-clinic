@@ -26,6 +26,8 @@ export async function saveNoteDraft(_prev, formData) {
   const parsed = draftSchema.safeParse(Object.fromEntries(SECTIONS.map((s) => [s, String(formData.get(s) ?? "")])));
   if (!parsed.success) return fromZodError(parsed.error);
   let noteId = String(formData.get("noteId") ?? "");
+  const aiTraceId = await ownSummaryTrace(user, visit.id, formData.get("aiTraceId"));
+  if (aiTraceId === false) return fail("AI_TRACE", "That AI draft doesn't belong to this visit.");
   if (!NOTE_STATUSES.includes(visit.status))
     return fail("INVALID_STATUS", "Notes can be written once the patient is checked in.");
   // One note per author per visit; later changes after signing are addenda.
@@ -38,7 +40,7 @@ export async function saveNoteDraft(_prev, formData) {
     if (!can(user, "notes", "create")) return fail("FORBIDDEN", "You don't have permission to do that.");
     const id = `note_${randomUUID().slice(0, 12)}`;
     await prisma.clinicalNote.create({
-      data: { id, visitId: visit.id, authorId: user.id, status: "DRAFT", ...parsed.data },
+      data: { id, visitId: visit.id, authorId: user.id, status: "DRAFT", aiTraceId, ...parsed.data },
     });
     await writeAudit({
       user,
@@ -47,7 +49,7 @@ export async function saveNoteDraft(_prev, formData) {
       patientId: visit.patientId,
       visitId: visit.id,
       breakGlass: access.breakGlass,
-      detail: { noteId: id },
+      detail: aiTraceId ? { noteId: id, aiTraceId } : { noteId: id },
     });
     return ok({ noteId: id, savedAt: new Date().toISOString() });
   }
@@ -57,7 +59,9 @@ export async function saveNoteDraft(_prev, formData) {
   // F6: a signed note is locked; later changes are addenda. (A database trigger enforces it too.)
   if (note.status === "SIGNED") return fail("SIGNED", "This note is signed and locked. Add an addendum instead.");
   if (note.authorId !== user.id) return fail("NOT_AUTHOR", "Only the note's author can change this draft.");
-  await prisma.clinicalNote.update({ where: { id: note.id }, data: parsed.data });
+  // Once AI-drafted, a note stays marked as AI-drafted.
+  const data = aiTraceId && !note.aiTraceId ? { ...parsed.data, aiTraceId } : parsed.data;
+  await prisma.clinicalNote.update({ where: { id: note.id }, data });
   await writeAudit({
     user,
     action: "notes.edit",
@@ -65,9 +69,23 @@ export async function saveNoteDraft(_prev, formData) {
     patientId: visit.patientId,
     visitId: visit.id,
     breakGlass: access.breakGlass,
-    detail: { noteId: note.id },
+    detail: data.aiTraceId ? { noteId: note.id, aiTraceId } : { noteId: note.id },
   });
   return ok({ noteId: note.id, savedAt: new Date().toISOString() });
+}
+
+/**
+ * AI-1: a draft note can carry the trace of the AI summary inserted into it. The trace must be
+ * a successful summary run by this user for this visit. null = none given, false = not allowed.
+ */
+async function ownSummaryTrace(user, visitId, raw) {
+  const id = String(raw ?? "").trim();
+  if (!id) return null;
+  const trace = await prisma.aiTrace.findFirst({
+    where: { id, userId: user.id, visitId, feature: "visit_summary", status: "ok" },
+    select: { id: true },
+  });
+  return trace ? trace.id : false;
 }
 
 export async function signNote(_prev, formData) {

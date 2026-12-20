@@ -13,6 +13,11 @@ export default function SignedNote({ note }) {
       <span className="chip chip-ok" style={{ alignSelf: "flex-start" }} data-testid="notes-signed-badge">
         Signed by {note.author.name} · {formatDhakaDateTime(note.signedAt)}
       </span>
+      {note.aiTraceId && (
+        <span className="chip chip-warn" style={{ alignSelf: "flex-start" }} data-testid="notes-ai-drafted-badge">
+          AI-drafted, reviewed and signed by the author
+        </span>
+      )}
       {SECTIONS.map(([key, label]) => (
         <div key={key}>
           <span className="lbl">{label}</span>

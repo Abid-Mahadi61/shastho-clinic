@@ -30,7 +30,14 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
       APP_URL: http://localhost:3000
-      AI_MODE: mock
+      # mock by default; set AI_MODE and the provider's key in your shell or .env to try a real model.
+      AI_MODE: ${AI_MODE:-mock}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
       # Local compose serves plain http, so the session cookie can't be Secure here.
       COOKIE_INSECURE: "1"
     ports:

@@ -27,6 +27,8 @@ import LabOrderForm from "@/components/LabOrderForm";
 import LabResultValue from "@/components/LabResultValue";
 import AllergyList from "@/components/AllergyList";
 import BreakGlassPageBanner from "@/components/BreakGlassPageBanner";
+import AiSummaryPanel from "@/components/AiSummaryPanel";
+import { AiDraftProvider } from "@/components/AiDraftContext";
 
 export const metadata = { title: "Visit · Shastho Clinic (demo)" };
 
@@ -104,6 +106,10 @@ export default async function VisitPage({ params, searchParams }) {
   const canWriteNote = IN_CLINIC.includes(visit.status) && can(user, "notes", "create") && !myNote;
   const canClinicalOrder = IN_CLINIC.includes(visit.status);
   const canEditAppt = can(user, "appointments", "edit");
+  // AI-1: drafting a summary is part of writing a note, so it needs both ticks.
+  const showAi =
+    show.notes && IN_CLINIC.includes(visit.status) && can(user, "ai", "use") && can(user, "notes", "create");
+  const hasEditor = canWriteNote || (myNote?.status === "DRAFT" && can(user, "notes", "edit"));
 
   return (
     <>
@@ -202,31 +208,34 @@ export default async function VisitPage({ params, searchParams }) {
         </section>
       )}
 
-      {show.notes && (
-        <section className="card stack" data-testid="notes-section">
-          <span className="lbl">Clinical notes (SOAP)</span>
-          {notes.length === 0 && !canWriteNote && (
-            <p className="muted" data-testid="notes-none">
-              No notes for this visit.
-            </p>
-          )}
-          {notes.map((n) =>
-            n.status === "SIGNED" ? (
-              <div key={n.id} className="stack">
-                <SignedNote note={n} />
-                {can(user, "notes", "edit") && <AddendumForm noteId={n.id} />}
-              </div>
-            ) : n.authorId === user.id && can(user, "notes", "edit") ? (
-              <NoteEditor key={n.id} visitId={visit.id} note={n} canSign={can(user, "notes", "sign")} />
-            ) : (
-              <div key={n.id} className="notice notice-info" data-testid="notes-other-draft">
-                Draft by {n.author.name}, not signed yet.
-              </div>
-            ),
-          )}
-          {canWriteNote && <NoteEditor visitId={visit.id} note={null} canSign={can(user, "notes", "sign")} />}
-        </section>
-      )}
+      <AiDraftProvider>
+        {showAi && <AiSummaryPanel visitId={visit.id} canInsert={hasEditor} />}
+        {show.notes && (
+          <section className="card stack" data-testid="notes-section">
+            <span className="lbl">Clinical notes (SOAP)</span>
+            {notes.length === 0 && !canWriteNote && (
+              <p className="muted" data-testid="notes-none">
+                No notes for this visit.
+              </p>
+            )}
+            {notes.map((n) =>
+              n.status === "SIGNED" ? (
+                <div key={n.id} className="stack">
+                  <SignedNote note={n} />
+                  {can(user, "notes", "edit") && <AddendumForm noteId={n.id} />}
+                </div>
+              ) : n.authorId === user.id && can(user, "notes", "edit") ? (
+                <NoteEditor key={n.id} visitId={visit.id} note={n} canSign={can(user, "notes", "sign")} />
+              ) : (
+                <div key={n.id} className="notice notice-info" data-testid="notes-other-draft">
+                  Draft by {n.author.name}, not signed yet.
+                </div>
+              ),
+            )}
+            {canWriteNote && <NoteEditor visitId={visit.id} note={null} canSign={can(user, "notes", "sign")} />}
+          </section>
+        )}
+      </AiDraftProvider>
 
       {show.prescriptions && (
         <section className="card stack" data-testid="rx-section">

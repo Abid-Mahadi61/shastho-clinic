@@ -292,7 +292,7 @@ async function main() {
       async (tx) => {
         // TRUNCATE is the only way rows leave audit_events: the reset of the whole demo.
         await tx.$executeRawUnsafe(
-          `TRUNCATE audit_events, break_glass_grants, password_reset_tokens, prescriptions, drugs, lab_tests, vitals,
+          `TRUNCATE audit_events, ai_traces, break_glass_grants, password_reset_tokens, prescriptions, drugs, lab_tests, vitals,
            note_addenda, lab_results, lab_orders, clinical_notes, visits, allergies, care_team_members,
            sessions, user_permissions, users, patients, departments RESTART IDENTITY CASCADE`,
         );
