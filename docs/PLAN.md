@@ -247,7 +247,7 @@ The AI service sits behind the same RBAC layer as every other module and has no 
 | Live demo | Render free web service and Neon free Postgres | Free, no credit card, deploys from GitHub |
 | CI | GitHub Actions | Runs the suites, publishes reports to GitHub Pages |
 
-The app and the test framework live in separate repositories, like a real team's setup: `shastho-clinic` (app) and `shastho-clinic-tests` (Playwright framework).
+The test framework lives in the `qa/` folder of the app repository, as its own npm package with its own config and CI workflow, so it can move to a separate repository later without changes (decided 18 Dec 2026; the plan first had a separate `shastho-clinic-tests` repo).
 
 ### Free live demo
 
@@ -291,7 +291,7 @@ The framework is Playwright (JavaScript) for the web app only: page objects, per
 ### Repository layout
 
 ```
-shastho-clinic-tests/
+qa/                  (in the shastho-clinic repo)
   config/            environments, demo users, AI mode (mock / local / groq / gemini)
   data/
     permissions.json   permission sets to test: each template + edge cases
@@ -312,7 +312,7 @@ shastho-clinic-tests/
     tasks/           eval tasks from real failures
     graders/         code graders + LLM judge + calibration labels
     run-evals.js     runs k trials, writes pass rates, applies the gate
-  .github/workflows/ pr.yml, nightly.yml
+  (workflows)        .github/workflows/qa.yml and qa-nightly.yml at the repo root
 ```
 
 ### Test layers
@@ -357,7 +357,7 @@ Phase 5 carries the most new work, because evals and AI security tests only make
 
 ### Deliverables
 
-- [ ] Two public GitHub repositories with READMEs, setup in one command
+- [ ] A public GitHub repository with READMEs for the app and the QA framework, setup in one command
 - [ ] Live test and eval reports on GitHub Pages
 - [ ] A 3-minute demo video: log in as each role, the AI draft, a blocked injection, a CI gate failing
 - [ ] A project page on your portfolio site linking all of the above

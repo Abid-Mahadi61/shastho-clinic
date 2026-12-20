@@ -1,0 +1,44 @@
+name: QA nightly
+
+# Every suite, accessibility included, on a fresh stack each night (Asia/Dhaka 03:00).
+on:
+  schedule:
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+jobs:
+  nightly:
+    name: Full QA suite with accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BASE_URL: http://localhost:3000
+      DATABASE_URL: postgresql://shastho:shastho@localhost:5432/shastho
+      AI_MODE: mock
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the app (web, db, mailpit)
+        run: docker compose up --build -d --wait --wait-timeout 300
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: qa/package-lock.json
+      - working-directory: qa
+        run: npm ci
+      - working-directory: qa
+        run: npx playwright install --with-deps chromium
+      - name: Run every suite
+        working-directory: qa
+        run: npm run test:nightly
+      - name: App logs on failure
+        if: failure()
+        run: docker compose logs web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-nightly-report
+          path: |
+            qa/playwright-report
+            qa/test-results
+          retention-days: 30

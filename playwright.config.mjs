@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Smoke tests for this repo's CI. The full suite lives in the shastho-clinic-tests repo.
+// Smoke tests for this repo's CI. The full QA framework lives in qa/.
 const baseURL = process.env.BASE_URL ?? "http://localhost:3000";
 
 export default defineConfig({

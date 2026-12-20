@@ -6,7 +6,7 @@ Read this file first in every session. The full plan is in `docs/PLAN.md`; progr
 
 A demo outpatient clinic web app with synthetic patient data, built as a QA portfolio project.
 It shows role-based access control (RBAC) with per-user permissions, an AI visit-summary assistant
-inside a harness, and a Playwright test framework (separate repo: `shastho-clinic-tests`).
+inside a harness, and a Playwright test framework (in `qa/`, its own package; see `qa/README.md`).
 
 This is not medical software. It stores no real patient data and gives no medical advice.
 
