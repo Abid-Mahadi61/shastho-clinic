@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveNoteDraft, signNote } from "@/app/actions/notes";
+import { mergeSections, summaryToSections } from "@/ai/noteSections";
+import { useAiDraft } from "./AiDraftContext";
 
 const SECTIONS = [
   ["subjective", "Subjective"],
@@ -23,7 +25,9 @@ export default function NoteEditor({ visitId, note, canSign }) {
   const timer = useRef(null);
   const dirty = useRef(false);
   // What save() sends; kept in a ref so the debounced call always sees the newest text.
-  const latest = useRef({ values, noteId: note?.id ?? "" });
+  const latest = useRef({ values, noteId: note?.id ?? "", aiTraceId: note?.aiTraceId ?? "" });
+  const [aiDrafted, setAiDrafted] = useState(Boolean(note?.aiTraceId));
+  const { pending, setPending } = useAiDraft();
 
   // Saves run one at a time, so a fast typist never creates two drafts.
   const inFlight = useRef(Promise.resolve(true));
@@ -40,6 +44,7 @@ export default function NoteEditor({ visitId, note, canSign }) {
     const fd = new FormData();
     fd.set("visitId", visitId);
     fd.set("noteId", latest.current.noteId);
+    if (latest.current.aiTraceId) fd.set("aiTraceId", latest.current.aiTraceId);
     for (const [k] of SECTIONS) fd.set(k, latest.current.values[k]);
     const result = await saveNoteDraft(null, fd);
     if (!result.ok) {
@@ -66,6 +71,19 @@ export default function NoteEditor({ visitId, note, canSign }) {
     timer.current = setTimeout(save, AUTOSAVE_MS);
   }
 
+  // AI-1: the summary panel hands over a draft; it is added below the doctor's own text and saved.
+  useEffect(() => {
+    if (!pending) return;
+    setPending(null);
+    latest.current.values = mergeSections(latest.current.values, summaryToSections(pending.draft));
+    latest.current.aiTraceId = pending.traceId;
+    setValues(latest.current.values);
+    setAiDrafted(true);
+    dirty.current = true;
+    save();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending]);
+
   useEffect(() => {
     // Warn before leaving with unsaved text.
     const onBeforeUnload = (e) => {
@@ -91,6 +109,11 @@ export default function NoteEditor({ visitId, note, canSign }) {
 
   return (
     <div className="stack" data-testid="notes-editor">
+      {aiDrafted && (
+        <span className="chip chip-warn" style={{ alignSelf: "flex-start" }} data-testid="notes-ai-drafted-badge">
+          AI-drafted: check every line before signing
+        </span>
+      )}
       {SECTIONS.map(([key, label]) => (
         <div className="field" key={key}>
           <label htmlFor={`note-${key}`}>{label}</label>

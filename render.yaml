@@ -12,7 +12,13 @@ services:
       - key: DATABASE_URL
         sync: false # paste the Neon pooled connection string in the Render dashboard
       - key: AI_MODE
-        value: mock
+        value: mock # switch to groq once GROQ_API_KEY is set
+      - key: GROQ_API_KEY
+        sync: false # from the Groq console; never committed
+      - key: GEMINI_API_KEY
+        sync: false # optional backup provider
+      - key: AI_HOURLY_LIMIT
+        value: "10"
       - key: SEED_IF_EMPTY
         value: "1"
       - key: APP_URL

@@ -13,6 +13,7 @@ import StatusChip from "@/components/StatusChip";
 import CancelForm from "@/components/CancelForm";
 import LabResultValue from "@/components/LabResultValue";
 import PatientForm from "@/components/PatientForm";
+import AiExplainButton from "@/components/AiExplainButton";
 
 export const metadata = { title: "My portal · Shastho Clinic (demo)" };
 
@@ -153,16 +154,14 @@ export default async function PortalPage({ searchParams }) {
           </p>
           {results.length === 0 && <p className="muted">No released results yet.</p>}
           {results.map((r) => (
-            <div
-              key={r.id}
-              className="row"
-              style={{ justifyContent: "space-between" }}
-              data-testid="portal-lab-result-item"
-            >
-              <span>
-                {r.labOrder.testName} · {formatDhakaDate(r.releasedAt)}
-              </span>
-              <LabResultValue result={r} />
+            <div key={r.id} className="stack" style={{ gap: 6 }} data-testid="portal-lab-result-item">
+              <div className="row" style={{ justifyContent: "space-between" }}>
+                <span>
+                  {r.labOrder.testName} · {formatDhakaDate(r.releasedAt)}
+                </span>
+                <LabResultValue result={r} testPrefix="portal" />
+              </div>
+              {can(user, "ai", "use") && <AiExplainButton resultId={r.id} />}
             </div>
           ))}
         </section>

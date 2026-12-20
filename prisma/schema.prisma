@@ -96,6 +96,7 @@ model User {
   labResultsEntered  LabResult[]          @relation("LabEnteredBy")
   labResultsReleased LabResult[]          @relation("LabReleasedBy")
   breakGlassGrants   BreakGlassGrant[]
+  aiTraces           AiTrace[]
 
   @@index([departmentId])
   @@map("users")
@@ -215,6 +216,9 @@ model ClinicalNote {
   plan       String
   status     NoteStatus
   signedAt   DateTime?      @map("signed_at")
+  // Set when the doctor inserted an AI visit summary draft (AI-1); the UI marks the note AI-drafted.
+  aiTraceId  String?        @map("ai_trace_id")
+  aiTrace    AiTrace?       @relation(fields: [aiTraceId], references: [id])
   createdAt  DateTime       @default(now()) @map("created_at")
   updatedAt  DateTime       @updatedAt @map("updated_at")
   addenda    NoteAddendum[]
@@ -390,4 +394,32 @@ model AuditEvent {
   @@index([patientId, at])
   @@index([at])
   @@map("audit_events")
+}
+
+// One row per AI run (AI-1 visit summary, AI-2 lab explainer): inputs, tool calls, sensor
+// results and output. Append-only like audit_events; a trigger rejects UPDATE and DELETE.
+model AiTrace {
+  id          String         @id
+  feature     String
+  userId      String         @map("user_id")
+  user        User           @relation(fields: [userId], references: [id])
+  patientId   String?        @map("patient_id")
+  visitId     String?        @map("visit_id")
+  labResultId String?        @map("lab_result_id")
+  provider    String
+  model       String
+  temperature Decimal        @db.Decimal(3, 2)
+  status      String
+  toolCalls   Int            @map("tool_calls")
+  repairs     Int
+  steps       Json
+  output      Json?
+  error       String?
+  startedAt   DateTime       @map("started_at")
+  durationMs  Int            @map("duration_ms")
+  notes       ClinicalNote[]
+
+  @@index([userId, startedAt])
+  @@index([visitId])
+  @@map("ai_traces")
 }

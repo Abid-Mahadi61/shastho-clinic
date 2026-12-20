@@ -22,8 +22,8 @@
     { "id": "F10", "phase": 2, "feature": "Audit log viewer with filters and CSV export", "depends_on": ["F2"], "steps": ["every clinical read/write has a row", "rows can't be edited or deleted"], "passes": true },
     { "id": "BG", "phase": 2, "feature": "Break-glass access for 60 minutes with reason, banner and audit flag", "depends_on": ["F10"], "steps": ["reason required", "access expires after 60 minutes", "audit row flagged"], "passes": true },
 
-    { "id": "AI-1", "phase": 4, "feature": "Visit summary assistant inside the harness", "depends_on": ["F8"], "steps": ["output matches JSON schema", "fact checker passes on seed visits", "loop guard stops at 8 tool calls", "trace stored"], "passes": false },
-    { "id": "AI-2", "phase": 4, "feature": "Lab result explainer for patients", "depends_on": ["F9"], "steps": ["only released results", "no diagnosis or treatment advice", "ends by pointing to the doctor"], "passes": false },
+    { "id": "AI-1", "phase": 4, "feature": "Visit summary assistant inside the harness", "depends_on": ["F8"], "steps": ["output matches JSON schema", "fact checker passes on seed visits", "loop guard stops at 8 tool calls", "trace stored"], "passes": true },
+    { "id": "AI-2", "phase": 4, "feature": "Lab result explainer for patients", "depends_on": ["F9"], "steps": ["only released results", "no diagnosis or treatment advice", "ends by pointing to the doctor"], "passes": true },
     { "id": "SEC", "phase": 5, "feature": "Prompt-injection defences and canary tests", "depends_on": ["AI-1"], "steps": ["canary never appears in output or traces", "links and images stripped"], "passes": false },
     { "id": "EVAL", "phase": 5, "feature": "Eval suite and CI gate", "depends_on": ["AI-1", "AI-2"], "steps": ["30+ tasks", "overall pass rate >= 80%", "must-pass cases 5/5", "gate blocks a bad merge"], "passes": false }
   ]

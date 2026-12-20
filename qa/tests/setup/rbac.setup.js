@@ -12,13 +12,16 @@ setup("create permission-set users and save their sessions", async ({ browser })
   const users = {};
   for (const set of permissionSets) {
     const own = set.scope === "OWN";
+    // Each Patient login gets its own record (one login per patient) with a released result,
+    // so the portal's "Explain this" (AI-2) has something to explain. The shared scene has none.
+    const ownPatient = own ? (await makeClinicalScene({ departmentId: "dep_med", released: true })).patient : null;
     const user = await createUserWithPermissions({
       permissions: set.permissions,
       scope: set.scope,
       template: set.id,
       name: `RBAC ${set.label}`,
       departmentId: own ? null : "dep_med",
-      patientId: own ? scene.patient.id : null,
+      patientId: own ? ownPatient.id : null,
       careTeamFor: own ? [] : [scene.patient.id],
     });
     const context = await browser.newContext();

@@ -96,10 +96,31 @@
         "appointments.delete",
         "vitals.read",
         "prescriptions.read",
+        "lab_results.read",
+        "ai.use"
+      ]
+    },
+    {
+      "id": "patient-no-ai",
+      "label": "Patient without the AI tick",
+      "scope": "OWN",
+      "permissions": [
+        "patients.read",
+        "patients.edit",
+        "appointments.read",
+        "appointments.create",
+        "appointments.delete",
+        "vitals.read",
+        "prescriptions.read",
         "lab_results.read"
       ]
     },
-    { "id": "blank", "label": "Blank template (no ticks)", "scope": "ASSIGNED", "permissions": [] },
+    {
+      "id": "blank",
+      "label": "Blank template (no ticks)",
+      "scope": "ASSIGNED",
+      "permissions": []
+    },
     {
       "id": "read-only",
       "label": "Edge case: Read on every module, nothing else",
