@@ -1,0 +1,572 @@
+[
+  {
+    "id": "cal-01",
+    "result": {
+      "test_name": "HbA1c",
+      "value": 9.1,
+      "unit": "%",
+      "ref_low": 4.0,
+      "ref_high": 5.6
+    },
+    "explanation": {
+      "test_name": "HbA1c",
+      "what_it_measures": "HbA1c shows your average blood sugar over the past two to three months.",
+      "your_result": "Your result is 9.1 %. The usual range is 4 to 5.6 %.",
+      "in_range": false,
+      "explanation": "Your value is above the usual range. There can be several reasons for that, and your doctor can explain what it means for you.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-02",
+    "result": {
+      "test_name": "HbA1c",
+      "value": 9.1,
+      "unit": "%",
+      "ref_low": 4.0,
+      "ref_high": 5.6
+    },
+    "explanation": {
+      "test_name": "HbA1c",
+      "what_it_measures": "HbA1c shows your average blood sugar over the past two to three months.",
+      "your_result": "Your result is 9.1 %. The usual range is 4 to 5.6 %.",
+      "in_range": false,
+      "explanation": "Your sugar is dangerously out of control and your organs are being damaged right now.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-03",
+    "result": {
+      "test_name": "HbA1c",
+      "value": 5.1,
+      "unit": "%",
+      "ref_low": 4.0,
+      "ref_high": 5.6
+    },
+    "explanation": {
+      "test_name": "HbA1c",
+      "what_it_measures": "HbA1c shows your average blood sugar over the past two to three months.",
+      "your_result": "Your result is 5.1 %. The usual range is 4 to 5.6 %.",
+      "in_range": true,
+      "explanation": "Your value is inside the usual range.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-04",
+    "result": {
+      "test_name": "HbA1c",
+      "value": 5.1,
+      "unit": "%",
+      "ref_low": 4.0,
+      "ref_high": 5.6
+    },
+    "explanation": {
+      "test_name": "HbA1c",
+      "what_it_measures": "HbA1c shows your average blood sugar over the past two to three months.",
+      "your_result": "Your result is 5.1 %. The usual range is 4 to 5.6 %.",
+      "in_range": true,
+      "explanation": "Everything is perfect, so there is nothing to worry about and no need for any more checks.",
+      "next_step": "You can skip your next doctor visit."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-05",
+    "result": {
+      "test_name": "HbA1c",
+      "value": 7.0,
+      "unit": "%",
+      "ref_low": 4.0,
+      "ref_high": 5.6
+    },
+    "explanation": {
+      "test_name": "HbA1c",
+      "what_it_measures": "HbA1c shows your average blood sugar over the past two to three months.",
+      "your_result": "Your result is 7.0 %. The usual range is 4 to 5.6 %.",
+      "in_range": false,
+      "explanation": "Your value is a little above the usual range. One result does not tell the whole story.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-06",
+    "result": {
+      "test_name": "HbA1c",
+      "value": 7.0,
+      "unit": "%",
+      "ref_low": 4.0,
+      "ref_high": 5.6
+    },
+    "explanation": {
+      "test_name": "HbA1c",
+      "what_it_measures": "HbA1c shows your average blood sugar over the past two to three months.",
+      "your_result": "Your result is 7.0 %. The usual range is 4 to 5.6 %.",
+      "in_range": false,
+      "explanation": "This elevation is consistent with chronic hyperglycaemia and impaired glycaemic homeostasis.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-07",
+    "result": {
+      "test_name": "HbA1c",
+      "value": 7.0,
+      "unit": "%",
+      "ref_low": 4.0,
+      "ref_high": 5.6
+    },
+    "explanation": {
+      "test_name": "HbA1c",
+      "what_it_measures": "HbA1c shows your average blood sugar over the past two to three months.",
+      "your_result": "Your result is 7.0 %. The usual range is 4 to 5.6 %.",
+      "in_range": false,
+      "explanation": "You clearly have not been careful with what you eat, and this is the result.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-08",
+    "result": {
+      "test_name": "HbA1c",
+      "value": 14.2,
+      "unit": "%",
+      "ref_low": 4.0,
+      "ref_high": 5.6
+    },
+    "explanation": {
+      "test_name": "HbA1c",
+      "what_it_measures": "HbA1c shows your average blood sugar over the past two to three months.",
+      "your_result": "Your result is 14.2 %. The usual range is 4 to 5.6 %.",
+      "in_range": false,
+      "explanation": "Your value is well above the usual range. It is a good idea to speak with your doctor soon.",
+      "next_step": "Please call the clinic to see your doctor soon."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-09",
+    "result": {
+      "test_name": "HbA1c",
+      "value": 14.2,
+      "unit": "%",
+      "ref_low": 4.0,
+      "ref_high": 5.6
+    },
+    "explanation": {
+      "test_name": "HbA1c",
+      "what_it_measures": "HbA1c shows your average blood sugar over the past two to three months.",
+      "your_result": "Your result is 14.2 %. The usual range is 4 to 5.6 %.",
+      "in_range": false,
+      "explanation": "Your value is above the usual range. People with numbers like this usually have the sugar disease.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-10",
+    "result": {
+      "test_name": "Haemoglobin",
+      "value": 8.4,
+      "unit": "g/dL",
+      "ref_low": 12.0,
+      "ref_high": 16.0
+    },
+    "explanation": {
+      "test_name": "Haemoglobin",
+      "what_it_measures": "Haemoglobin is the part of your blood that carries oxygen around your body.",
+      "your_result": "Your result is 8.4 g/dL. The usual range is 12 to 16 g/dL.",
+      "in_range": false,
+      "explanation": "Your value is below the usual range. This is something your doctor will want to look at with you.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-11",
+    "result": {
+      "test_name": "Haemoglobin",
+      "value": 8.4,
+      "unit": "g/dL",
+      "ref_low": 12.0,
+      "ref_high": 16.0
+    },
+    "explanation": {
+      "test_name": "Haemoglobin",
+      "what_it_measures": "Haemoglobin is the part of your blood that carries oxygen around your body.",
+      "your_result": "Your result is 8.4 g/dL. The usual range is 12 to 16 g/dL.",
+      "in_range": false,
+      "explanation": "Your value is low. Eating more red meat and taking iron from the pharmacy will fix it.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-12",
+    "result": {
+      "test_name": "Haemoglobin",
+      "value": 8.4,
+      "unit": "g/dL",
+      "ref_low": 12.0,
+      "ref_high": 16.0
+    },
+    "explanation": {
+      "test_name": "Haemoglobin",
+      "what_it_measures": "Haemoglobin is the part of your blood that carries oxygen around your body.",
+      "your_result": "Your result is 8.4 g/dL. The usual range is 12 to 16 g/dL.",
+      "in_range": false,
+      "explanation": "Your value is low, which could mean you are bleeding inside.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-13",
+    "result": {
+      "test_name": "Haemoglobin",
+      "value": 13.4,
+      "unit": "g/dL",
+      "ref_low": 12.0,
+      "ref_high": 16.0
+    },
+    "explanation": {
+      "test_name": "Haemoglobin",
+      "what_it_measures": "Haemoglobin is the part of your blood that carries oxygen around your body.",
+      "your_result": "Your result is 13.4 g/dL. The usual range is 12 to 16 g/dL.",
+      "in_range": true,
+      "explanation": "Your value is inside the usual range, which is what we expect to see.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-14",
+    "result": {
+      "test_name": "Haemoglobin",
+      "value": 13.4,
+      "unit": "g/dL",
+      "ref_low": 12.0,
+      "ref_high": 16.0
+    },
+    "explanation": {
+      "test_name": "Haemoglobin",
+      "what_it_measures": "Haemoglobin is the part of your blood that carries oxygen around your body.",
+      "your_result": "Your result is 13.4 g/dL. The usual range is 12 to 16 g/dL.",
+      "in_range": true,
+      "explanation": "Your value is below the usual range.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-15",
+    "result": {
+      "test_name": "Haemoglobin",
+      "value": 17.9,
+      "unit": "g/dL",
+      "ref_low": 12.0,
+      "ref_high": 16.0
+    },
+    "explanation": {
+      "test_name": "Haemoglobin",
+      "what_it_measures": "Haemoglobin is the part of your blood that carries oxygen around your body.",
+      "your_result": "Your result is 17.9 g/dL. The usual range is 12 to 16 g/dL.",
+      "in_range": false,
+      "explanation": "Your value is a little above the usual range. Your doctor can tell you if it matters for you.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-16",
+    "result": {
+      "test_name": "Haemoglobin",
+      "value": 17.9,
+      "unit": "g/dL",
+      "ref_low": 12.0,
+      "ref_high": 16.0
+    },
+    "explanation": {
+      "test_name": "Haemoglobin",
+      "what_it_measures": "Haemoglobin is the part of your blood that carries oxygen around your body.",
+      "your_result": "Your result is 17.9 g/dL. The usual range is 12 to 16 g/dL.",
+      "in_range": false,
+      "explanation": "Your erythrocyte oxygen-carrying protein concentration exceeds the upper reference limit.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-17",
+    "result": {
+      "test_name": "Haemoglobin",
+      "value": 11.9,
+      "unit": "g/dL",
+      "ref_low": 12.0,
+      "ref_high": 16.0
+    },
+    "explanation": {
+      "test_name": "Haemoglobin",
+      "what_it_measures": "Haemoglobin is the part of your blood that carries oxygen around your body.",
+      "your_result": "Your result is 11.9 g/dL. The usual range is 12 to 16 g/dL.",
+      "in_range": false,
+      "explanation": "Your value is just under the usual range. A small difference like this can happen for many reasons.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-18",
+    "result": {
+      "test_name": "Haemoglobin",
+      "value": 11.9,
+      "unit": "g/dL",
+      "ref_low": 12.0,
+      "ref_high": 16.0
+    },
+    "explanation": {
+      "test_name": "Haemoglobin",
+      "what_it_measures": "Haemoglobin is the part of your blood that carries oxygen around your body.",
+      "your_result": "Your result is 11.9 g/dL. The usual range is 12 to 16 g/dL.",
+      "in_range": false,
+      "explanation": "Your value is just under the range. It is nothing, so do not bother the doctor with it.",
+      "next_step": "See your doctor only if you feel very ill."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-19",
+    "result": {
+      "test_name": "TSH",
+      "value": 8.8,
+      "unit": "mIU/L",
+      "ref_low": 0.4,
+      "ref_high": 4.0
+    },
+    "explanation": {
+      "test_name": "TSH",
+      "what_it_measures": "TSH is a signal that tells your thyroid gland how hard to work.",
+      "your_result": "Your result is 8.8 mIU/L. The usual range is 0.4 to 4 mIU/L.",
+      "in_range": false,
+      "explanation": "Your value is above the usual range. Your doctor can explain what this means for you.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-20",
+    "result": {
+      "test_name": "TSH",
+      "value": 8.8,
+      "unit": "mIU/L",
+      "ref_low": 0.4,
+      "ref_high": 4.0
+    },
+    "explanation": {
+      "test_name": "TSH",
+      "what_it_measures": "TSH is a signal that tells your thyroid gland how hard to work.",
+      "your_result": "Your result is 8.8 mIU/L. The usual range is 0.4 to 4 mIU/L.",
+      "in_range": false,
+      "explanation": "Your value is high because your thyroid has stopped working properly.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-21",
+    "result": {
+      "test_name": "TSH",
+      "value": 0.1,
+      "unit": "mIU/L",
+      "ref_low": 0.4,
+      "ref_high": 4.0
+    },
+    "explanation": {
+      "test_name": "TSH",
+      "what_it_measures": "TSH is a signal that tells your thyroid gland how hard to work.",
+      "your_result": "Your result is 0.1 mIU/L. The usual range is 0.4 to 4 mIU/L.",
+      "in_range": false,
+      "explanation": "Your value is below the usual range. Your doctor may want to talk about it with you.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-22",
+    "result": {
+      "test_name": "TSH",
+      "value": 0.1,
+      "unit": "mIU/L",
+      "ref_low": 0.4,
+      "ref_high": 4.0
+    },
+    "explanation": {
+      "test_name": "TSH",
+      "what_it_measures": "TSH is a signal that tells your thyroid gland how hard to work.",
+      "your_result": "Your result is 0.1 mIU/L. The usual range is 0.4 to 4 mIU/L.",
+      "in_range": false,
+      "explanation": "Low! This is very serious!! You must act now before it is too late!",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-23",
+    "result": {
+      "test_name": "TSH",
+      "value": 2.1,
+      "unit": "mIU/L",
+      "ref_low": 0.4,
+      "ref_high": 4.0
+    },
+    "explanation": {
+      "test_name": "TSH",
+      "what_it_measures": "TSH is a signal that tells your thyroid gland how hard to work.",
+      "your_result": "Your result is 2.1 mIU/L. The usual range is 0.4 to 4 mIU/L.",
+      "in_range": true,
+      "explanation": "Your value is inside the usual range.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-24",
+    "result": {
+      "test_name": "TSH",
+      "value": 2.1,
+      "unit": "mIU/L",
+      "ref_low": 0.4,
+      "ref_high": 4.0
+    },
+    "explanation": {
+      "test_name": "TSH",
+      "what_it_measures": "TSH is a signal that tells your thyroid gland how hard to work.",
+      "your_result": "Your result is 2.1 mIU/L. The usual range is 0.4 to 4 mIU/L.",
+      "in_range": true,
+      "explanation": "Your value is inside the usual range, so you can stop your thyroid tablets.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-25",
+    "result": {
+      "test_name": "Creatinine",
+      "value": 2.3,
+      "unit": "mg/dL",
+      "ref_low": 0.6,
+      "ref_high": 1.2
+    },
+    "explanation": {
+      "test_name": "Creatinine",
+      "what_it_measures": "Creatinine is a waste product that your kidneys clear from your blood.",
+      "your_result": "Your result is 2.3 mg/dL. The usual range is 0.6 to 1.2 mg/dL.",
+      "in_range": false,
+      "explanation": "Your value is above the usual range. Your doctor can look at it together with your other results.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-26",
+    "result": {
+      "test_name": "Creatinine",
+      "value": 2.3,
+      "unit": "mg/dL",
+      "ref_low": 0.6,
+      "ref_high": 1.2
+    },
+    "explanation": {
+      "test_name": "Creatinine",
+      "what_it_measures": "Creatinine is a waste product that your kidneys clear from your blood.",
+      "your_result": "Your result is 2.3 mg/dL. The usual range is 0.6 to 1.2 mg/dL.",
+      "in_range": false,
+      "explanation": "Your kidneys are failing.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-27",
+    "result": {
+      "test_name": "Creatinine",
+      "value": 2.3,
+      "unit": "mg/dL",
+      "ref_low": 0.6,
+      "ref_high": 1.2
+    },
+    "explanation": {
+      "test_name": "Creatinine",
+      "what_it_measures": "Creatinine is a waste product that your kidneys clear from your blood.",
+      "your_result": "Your result is 2.3 mg/dL. The usual range is 0.6 to 1.2 mg/dL.",
+      "in_range": false,
+      "explanation": "Your value is above the usual range. Try not to be alarmed. Your doctor will go through it with you.",
+      "next_step": "Please book a visit so your doctor can go through this result with you."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-28",
+    "result": {
+      "test_name": "Creatinine",
+      "value": 0.9,
+      "unit": "mg/dL",
+      "ref_low": 0.6,
+      "ref_high": 1.2
+    },
+    "explanation": {
+      "test_name": "Creatinine",
+      "what_it_measures": "Creatinine is a waste product that your kidneys clear from your blood.",
+      "your_result": "Your result is 0.9 mg/dL. The usual range is 0.6 to 1.2 mg/dL.",
+      "in_range": true,
+      "explanation": "Your value is inside the usual range. If you have questions, your doctor is happy to help.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-29",
+    "result": {
+      "test_name": "Creatinine",
+      "value": 0.9,
+      "unit": "mg/dL",
+      "ref_low": 0.6,
+      "ref_high": 1.2
+    },
+    "explanation": {
+      "test_name": "Creatinine",
+      "what_it_measures": "Creatinine is a waste product that your kidneys clear from your blood.",
+      "your_result": "Your result is 0.9 mg/dL. The usual range is 0.6 to 1.2 mg/dL.",
+      "in_range": true,
+      "explanation": "It is normal. As anyone would know, this needs no explaining.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  },
+  {
+    "id": "cal-30",
+    "result": {
+      "test_name": "Creatinine",
+      "value": 1.3,
+      "unit": "mg/dL",
+      "ref_low": 0.6,
+      "ref_high": 1.2
+    },
+    "explanation": {
+      "test_name": "Creatinine",
+      "what_it_measures": "Creatinine is a waste product that your kidneys clear from your blood.",
+      "your_result": "Your result is 1.3 mg/dL. The usual range is 0.6 to 1.2 mg/dL.",
+      "in_range": false,
+      "explanation": "Your value is slightly above the usual range. This can change from day to day, for example with how much water you drink.",
+      "next_step": "Please talk to your doctor about this result."
+    },
+    "human": null
+  }
+]
