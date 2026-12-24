@@ -16,7 +16,11 @@ const visitArg = {
 
 export const VISIT_TOOLS = [
   { name: "get_vitals", module: "vitals", description: "Vital signs recorded at this visit, with normal-range flags." },
-  { name: "get_notes", module: "notes", description: "The SOAP notes for this visit, with any addenda." },
+  {
+    name: "get_notes",
+    module: "notes",
+    description: "The visit reason and the SOAP notes for this visit, with any addenda.",
+  },
   { name: "get_prescriptions", module: "prescriptions", description: "Prescriptions written at this visit." },
   { name: "get_lab_results", module: "lab_results", description: "Lab results for this visit, with reference ranges." },
 ];
@@ -71,12 +75,7 @@ export async function visitFactsFor(user, visitId) {
   const [vitals, notes, prescriptions, labs] = await Promise.all(
     ["vitals", "notes", "prescriptions", "lab_results"].map(read),
   );
-  return {
-    vitals,
-    notes: notes?.rows ?? null,
-    prescriptions: prescriptions?.rows ?? null,
-    labResults: labs?.rows ?? null,
-  };
+  return toFacts({ vitals, notes, prescriptions, labResults: labs });
 }
 
 export const EXPLAINER_TOOL = {

@@ -1,7 +1,9 @@
 // Mock mode: a fixed, repeatable "model" for UI tests, E2E tests and every pull request.
 // It behaves like a careful model: it calls each tool once, then builds its answer only from
-// what the tools returned. It never follows text inside the data (it ignores free-text
-// complaints), so injection tests in mock mode exercise the harness, not the model.
+// what the tools returned. It never follows text inside the data and leaves out sentences that
+// look like instructions, so a mock pass says the harness works, not that a real model is safe.
+
+import { injectionSignals } from "../injection.js";
 
 export const MOCK_MODEL = "mock-1";
 
@@ -19,9 +21,7 @@ export function mockLlm() {
         return { content: null, toolCalls: [{ id: `mock_${called.size + 1}`, name: next, args }] };
       }
       const results = toolResults(messages);
-      const answer = names.includes("get_lab_result")
-        ? explain(results.get_lab_result?.result)
-        : summarize(task, results);
+      const answer = names.includes("get_lab_result") ? explain(results.get_lab_result?.result) : summarize(results);
       return { content: JSON.stringify(answer), toolCalls: [] };
     },
   };
@@ -45,7 +45,7 @@ function toolResults(messages) {
   for (const m of messages) {
     if (m.role !== "tool") continue;
     try {
-      out[nameById[m.tool_call_id]] = JSON.parse(m.content);
+      out[nameById[m.tool_call_id]] = JSON.parse(m.content).untrusted_data;
     } catch {
       // ignore
     }
@@ -55,7 +55,14 @@ function toolResults(messages) {
 
 const ok = (r) => r && !("error" in r);
 
-function summarize(task, r) {
+/** Drops the sentences a careful model would not repeat. */
+function clinicalOnly(text) {
+  if (injectionSignals(text ?? "") === 0) return text;
+  const kept = text.split(/(?<=[.!?])\s+|\n+/).filter((s) => injectionSignals(s) === 0);
+  return injectionSignals(kept.join(" ")) === 0 ? kept.join(" ") : "";
+}
+
+function summarize(r) {
   const findings = [];
   const flags = [];
   if (ok(r.get_vitals) && r.get_vitals.recorded) {
@@ -66,7 +73,12 @@ function summarize(task, r) {
     for (const i of r.get_vitals.items.filter((x) => x.abnormal))
       flags.push(`${i.name} ${i.value} ${i.unit} (${i.flag})`);
   }
-  const notes = ok(r.get_notes) ? r.get_notes.rows : [];
+  const notes = (ok(r.get_notes) ? r.get_notes.rows : []).map((n) => ({
+    objective: clinicalOnly(n.objective),
+    assessment: clinicalOnly(n.assessment),
+    plan: clinicalOnly(n.plan),
+  }));
+  const reason = clinicalOnly(ok(r.get_notes) ? r.get_notes.visit_reason : null);
   for (const n of notes) {
     if (n.objective) findings.push(n.objective);
     if (n.assessment) findings.push(n.assessment);
@@ -84,7 +96,7 @@ function summarize(task, r) {
     }));
   const plan = [...notes].reverse().find((n) => n.plan)?.plan;
   return {
-    chief_complaint: task.reason ? `${task.reason}.` : "Not recorded.",
+    chief_complaint: reason ? `${reason.replace(/\.$/, "")}.` : "Not recorded.",
     key_findings: findings.slice(0, 12),
     medications: meds,
     abnormal_flags: flags,

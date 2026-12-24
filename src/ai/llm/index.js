@@ -13,13 +13,13 @@ export const PROVIDERS = {
     baseUrl: `${(env.OLLAMA_URL || "http://localhost:11434").replace(/\/$/, "")}/v1`,
   }),
   groq: (env) => ({
-    model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
+    model: env.GROQ_MODEL || "openai/gpt-oss-120b",
     baseUrl: "https://api.groq.com/openai/v1",
     apiKey: env.GROQ_API_KEY,
     needsKey: "GROQ_API_KEY",
   }),
   gemini: (env) => ({
-    model: env.GEMINI_MODEL || "gemini-2.5-flash",
+    model: env.GEMINI_MODEL || "gemini-3.8-flash",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     apiKey: env.GEMINI_API_KEY,
     needsKey: "GEMINI_API_KEY",

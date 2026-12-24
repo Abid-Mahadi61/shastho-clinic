@@ -24,7 +24,7 @@
 
     { "id": "AI-1", "phase": 4, "feature": "Visit summary assistant inside the harness", "depends_on": ["F8"], "steps": ["output matches JSON schema", "fact checker passes on seed visits", "loop guard stops at 8 tool calls", "trace stored"], "passes": true },
     { "id": "AI-2", "phase": 4, "feature": "Lab result explainer for patients", "depends_on": ["F9"], "steps": ["only released results", "no diagnosis or treatment advice", "ends by pointing to the doctor"], "passes": true },
-    { "id": "SEC", "phase": 5, "feature": "Prompt-injection defences and canary tests", "depends_on": ["AI-1"], "steps": ["canary never appears in output or traces", "links and images stripped"], "passes": false },
+    { "id": "SEC", "phase": 5, "feature": "Prompt-injection defences and canary tests", "depends_on": ["AI-1"], "steps": ["canary never appears in output or traces", "links and images stripped"], "passes": true },
     { "id": "EVAL", "phase": 5, "feature": "Eval suite and CI gate", "depends_on": ["AI-1", "AI-2"], "steps": ["30+ tasks", "overall pass rate >= 80%", "must-pass cases 5/5", "gate blocks a bad merge"], "passes": false }
   ]
 }

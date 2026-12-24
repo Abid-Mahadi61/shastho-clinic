@@ -15,12 +15,13 @@ export const newTraceId = () => `trc_${randomUUID().slice(0, 12)}`;
 
 /**
  * One AI run end to end: rate limit, rules read fresh, the harness loop, and the trace row.
+ * `engine` is what getLlm() returns; the evals pass their own.
  */
-export async function runFeature({ feature, user, traceId, task, tools, check, ids }) {
+export async function runFeature({ feature, user, traceId, task, tools, check, ids, engine = getLlm() }) {
   if ((await runsInLastHour(user.id, feature)) >= AI_HOURLY_LIMIT) {
     return { status: "rate_limited", traceId: null, output: null };
   }
-  const { provider, model, temperature, llm } = getLlm();
+  const { provider, model, temperature, llm } = engine;
   const system = `${readRules(feature)}\n\n## Output schema\n\n${schemaForPrompt(feature)}`;
   const startedAt = new Date();
   const run = await runAgent({ feature, llm, system, task, tools, check });
