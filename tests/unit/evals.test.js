@@ -170,6 +170,20 @@ describe("provider limits", () => {
     }
   });
 
+  it("logs what the provider said, but keeps it out of the error the harness stores", async () => {
+    const lines = [];
+    const original = globalThis.fetch;
+    const body = { error: { type: "invalid_request_error", code: "bad_schema", message: "tools.0 is wrong" } };
+    globalThis.fetch = async () => ({ ok: false, status: 400, json: async () => body });
+    try {
+      const engine = modelEngine({ AI_MODE: "groq", GROQ_API_KEY: "k" }, { log: (l) => lines.push(l) });
+      await expect(engine.llm.chat({ messages: [], tools: [] })).rejects.toThrow(/^Model provider answered 400$/);
+      expect(lines).toEqual([expect.stringMatching(/400 \| invalid_request_error: bad_schema: tools.0 is wrong/)]);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
   it("a long wait means the daily quota is used up", async () => {
     const { engine, restore } = failing([limited(3600)]);
     try {

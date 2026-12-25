@@ -14,6 +14,9 @@ on:
       shard:
         description: Part of the tasks, such as 2/7. Empty = today's part
         default: ""
+      only:
+        description: Only tasks whose id contains this text. Empty = all in the part
+        default: ""
 
 concurrency:
   group: evals-real-model
@@ -73,7 +76,8 @@ jobs:
         env:
           K: ${{ inputs.k || '3' }}
           SHARD: ${{ inputs.shard }}
-        run: npm run evals -- --k "$K" --shard "${SHARD:-$(date +%u)/7}"
+          ONLY: ${{ inputs.only }}
+        run: npm run evals -- --k "$K" --shard "${SHARD:-$(date +%u)/7}" ${ONLY:+--only "$ONLY"}
       - uses: actions/upload-artifact@v4
         if: always() && steps.key.outputs.present
         with:

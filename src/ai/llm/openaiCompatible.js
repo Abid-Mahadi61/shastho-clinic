@@ -19,6 +19,8 @@ export function openaiCompatible({ baseUrl, apiKey, model, temperature = 0, time
         const err = new Error(`Model provider answered ${res.status}`);
         err.status = res.status;
         err.retryAfter = Number(res.headers?.get("retry-after")) || null;
+        // For the evals' log only: the harness stores the message above, never the provider's words.
+        err.detail = await providerDetail(res);
         throw err;
       }
       // A parse error would quote the reply, so it is replaced by a fixed message.
@@ -38,6 +40,15 @@ export function openaiCompatible({ baseUrl, apiKey, model, temperature = 0, time
       };
     },
   };
+}
+
+async function providerDetail(res) {
+  try {
+    const { error } = await res.json();
+    return [error?.type, error?.code, error?.message].filter(Boolean).join(": ").slice(0, 300) || null;
+  } catch {
+    return null;
+  }
 }
 
 function parseArgs(raw) {

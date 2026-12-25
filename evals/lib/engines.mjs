@@ -1,6 +1,7 @@
 // The models a task can run against. An engine is what getLlm() returns:
 // { provider, model, temperature, llm }.
 import { getLlm } from "../../src/ai/llm/index.js";
+import { cleanText } from "../../src/ai/sanitize.js";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -10,7 +11,10 @@ export class QuotaError extends Error {}
  * The configured provider, with waiting for rate limits. A 429 that asks for a longer wait than
  * maxWaitMs means the daily quota is used up: the run stops and is reported as incomplete.
  */
-export function modelEngine(env = process.env, { maxWaitMs = 90_000, maxTries = 5, wait = sleep } = {}) {
+export function modelEngine(
+  env = process.env,
+  { maxWaitMs = 90_000, maxTries = 5, wait = sleep, log = console.log } = {},
+) {
   const engine = getLlm(env);
   const usage = { requests: 0 };
   const llm = {
@@ -20,6 +24,9 @@ export function modelEngine(env = process.env, { maxWaitMs = 90_000, maxTries = 
         try {
           return await engine.llm.chat(request);
         } catch (err) {
+          const why = cleanText([err.message, err.detail].filter(Boolean).join(" | "));
+          if (why !== usage.lastError) log(`  provider error: ${why}`);
+          usage.lastError = why;
           const temporary = err.status === 429 || err.status >= 500 || err.name === "TimeoutError";
           const waitMs = err.retryAfter ? err.retryAfter * 1000 : 2000 * 2 ** (attempt - 1);
           if (err.status === 429 && (waitMs > maxWaitMs || attempt >= maxTries)) {
