@@ -46,7 +46,11 @@ export function parseOutput(feature, content) {
   if (!parsed.success) {
     return {
       ok: false,
-      problems: parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
+      // Zod quotes unknown keys in its message. The model chose them, so they stay out of the trace.
+      problems: parsed.error.issues.map((i) => {
+        const message = i.code === "unrecognized_keys" ? "has a field that is not in the schema" : i.message;
+        return `${i.path.join(".") || "(root)"}: ${message}`;
+      }),
     };
   }
   return { ok: true, value: parsed.data };

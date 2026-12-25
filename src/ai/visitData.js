@@ -8,6 +8,7 @@ export async function loadVisitData(db, module, visitId) {
       return vitalsFacts(await db.vitals.findUnique({ where: { visitId } }));
     case "notes":
       return {
+        visit_reason: (await db.visit.findUnique({ where: { id: visitId }, select: { reason: true } }))?.reason ?? null,
         rows: notesFacts(
           await db.clinicalNote.findMany({
             where: { visitId },
@@ -41,6 +42,7 @@ export async function loadVisitData(db, module, visitId) {
 export function toFacts({ vitals, notes, prescriptions, labResults }) {
   return {
     vitals: vitals ?? null,
+    visitReason: notes?.visit_reason ?? null,
     notes: notes?.rows ?? null,
     prescriptions: prescriptions?.rows ?? null,
     labResults: labResults?.rows ?? null,

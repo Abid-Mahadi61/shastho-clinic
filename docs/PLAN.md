@@ -247,7 +247,7 @@ The AI service sits behind the same RBAC layer as every other module and has no 
 | Live demo | Render free web service and Neon free Postgres | Free, no credit card, deploys from GitHub |
 | CI | GitHub Actions | Runs the suites, publishes reports to GitHub Pages |
 
-The test framework lives in the `qa/` folder of the app repository, as its own npm package with its own config and CI workflow, so it can move to a separate repository later without changes (decided 18 Dec 2026; the plan first had a separate `shastho-clinic-tests` repo).
+The test framework lives in the `qa/` folder of the app repository, as its own npm package with its own config and CI workflow, so it can move to a separate repository later without changes (decided 18 Dec 2026; the plan first had a separate `shastho-clinic-tests` repo). The AI evals live in `evals/` at the root instead, because they run the app's own AI service (24 Dec 2026).
 
 ### Free live demo
 

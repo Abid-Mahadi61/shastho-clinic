@@ -17,7 +17,11 @@
     "seed": "node prisma/seed.mjs",
     "seed:check": "node scripts/seed-fingerprint.mjs",
     "postinstall": "prisma generate",
-    "ai:seed-check": "node scripts/ai-seed-check.mjs"
+    "ai:seed-check": "node scripts/ai-seed-check.mjs",
+    "evals": "node --import ./evals/register.mjs evals/run-evals.mjs",
+    "evals:gate-check": "node --import ./evals/register.mjs evals/run-evals.mjs --engine careless --k 1 --expect-fail",
+    "evals:label": "node evals/calibration/label.mjs",
+    "evals:calibrate": "node evals/calibration/calibrate.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

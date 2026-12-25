@@ -1,0 +1,58 @@
+name: AI evals
+
+# The merge gate for the AI features, in mock mode: free, repeatable, no network. It proves the
+# harness, tools and graders. The real model is measured by evals-nightly.yml.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: AI eval gate (mock mode)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: shastho
+          POSTGRES_PASSWORD: shastho
+          POSTGRES_DB: shastho
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U shastho -d shastho"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://shastho:shastho@localhost:5432/shastho
+      AI_MODE: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Migrate and seed
+        run: |
+          npx prisma migrate deploy
+          npm run seed
+      - name: The gate blocks a deliberately bad model
+        run: npm run evals:gate-check
+        env:
+          GITHUB_STEP_SUMMARY: "" # its red report would be confusing next to the real one
+      - name: Evals and gate
+        run: npm run evals
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report-mock
+          path: evals/results
+          retention-days: 14

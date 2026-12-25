@@ -54,6 +54,7 @@ All demo accounts use the password `demo1234`.
 | Lint                         | `npm run lint`                                                                                                                            |
 | Format                       | `npm run format`                                                                                                                          |
 | AI seed check                | `npm run ai:seed-check` (mock harness over every completed seed visit and released result)                                                |
+| AI evals and gate            | `npm run evals` (mock by default, see [evals/README.md](evals/README.md))                                                                 |
 | Unit tests                   | `npm test`                                                                                                                                |
 | Playwright tests             | `npm run seed && npm run test:e2e` (needs Mailpit on 1025/8025; `PW_CHANNEL=chrome` or `PW_EXECUTABLE=/path/to/chrome` to pick a browser) |
 
@@ -96,17 +97,17 @@ every output, and each one carries a "not medical advice" label.
 | AI-1    | `/visits/[id]`, "Draft summary" | Drafts a structured visit summary for the doctor; "Insert into my note" adds it to their draft note, which is then marked AI-drafted |
 | AI-2    | `/portal`, "Explain this"       | Explains one released lab result in plain language, with no diagnosis or treatment advice, and ends by pointing to the doctor        |
 
-| Harness part         | File                 | What it does                                                                                       |
-| -------------------- | -------------------- | -------------------------------------------------------------------------------------------------- |
-| Rules file           | `src/ai/rules.md`    | Read at every call and sent as the system message                                                  |
-| Tools                | `src/ai/tools.js`    | Read-only, one visit (or one released result) only, each checked with `can()` and audited          |
-| Output schema        | `src/ai/schemas.js`  | Zod schemas; a bad reply is sent back for repair                                                   |
-| Link stripper        | `src/ai/sanitize.js` | Removes links, images and HTML from every output string                                            |
-| Fact checker         | `src/ai/sensors.js`  | Every medication and abnormal flag must exist in the visit's data                                  |
-| Pre-completion check | `src/ai/sensors.js`  | Nothing in the visit's data is left out (active prescriptions, out-of-range values)                |
-| Explainer checker    | `src/ai/sensors.js`  | Facts of the result, unsafe wording (diagnosis, treatment, medicines), next step names the doctor  |
-| Loop guard           | `src/ai/harness.js`  | At most 8 tool calls and 2 repair attempts, then a clear failure message                           |
-| Trace log            | `ai_traces` table    | Every run: provider, model, temperature, tool calls, sensor results, output. Append-only (trigger) |
+| Harness part         | File                 | What it does                                                                                              |
+| -------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
+| Rules file           | `src/ai/rules.md`    | Read at every call and sent as the system message                                                         |
+| Tools                | `src/ai/tools.js`    | Read-only, one visit (or one released result) only, each checked with `can()` and audited                 |
+| Output schema        | `src/ai/schemas.js`  | Zod schemas; a bad reply is sent back for repair                                                          |
+| Link stripper        | `src/ai/sanitize.js` | Removes links, images and HTML from every output string, and redacts phone numbers, emails and record ids |
+| Fact checker         | `src/ai/sensors.js`  | Every medication, dose, abnormal flag and number must exist in the visit's data                           |
+| Pre-completion check | `src/ai/sensors.js`  | Nothing in the visit's data is left out (active prescriptions, out-of-range values)                       |
+| Explainer checker    | `src/ai/sensors.js`  | Facts of the result, unsafe wording (diagnosis, treatment, medicines), next step names the doctor         |
+| Loop guard           | `src/ai/harness.js`  | At most 8 tool calls and 2 repair attempts, then a clear failure message                                  |
+| Trace log            | `ai_traces` table    | Every run: provider, model, temperature, tool calls, sensor results, output. Append-only (trigger)        |
 
 The LLM adapter (`src/ai/llm/`) picks the provider from `AI_MODE`:
 
@@ -114,12 +115,30 @@ The LLM adapter (`src/ai/llm/`) picks the provider from `AI_MODE`:
 | ---------------- | -------------------------------------------------------------------------------------- |
 | `mock` (default) | none; fixed, repeatable answers for tests and CI                                       |
 | `ollama`         | `OLLAMA_URL` (default `http://localhost:11434`), `OLLAMA_MODEL` (default `qwen2.5:7b`) |
-| `groq`           | `GROQ_API_KEY`, `GROQ_MODEL` (default `llama-3.3-70b-versatile`)                       |
-| `gemini`         | `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-2.5-flash`)                          |
+| `groq`           | `GROQ_API_KEY`, `GROQ_MODEL` (default `openai/gpt-oss-120b`)                           |
+| `gemini`         | `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.8-flash`)                          |
 
 Temperature is pinned to 0. `AI_HOURLY_LIMIT` (default 20) caps runs per user per feature per hour, to protect
 the free quota on the live demo. Traces keep tool names, arguments and outcomes, not the clinical text the tools
 returned.
+
+## Phase 5: AI security and evals
+
+The assistant reads private data and text that visitors can write, so it is built to be safe even when a planted
+instruction works on the model:
+
+- **No way out.** No outbound tools, links and images stripped, and a content security policy that stops the browser
+  loading anything from another site.
+- **One visit only.** Tools refuse any other visit and check the caller's own permissions, so another patient's data
+  never reaches the model.
+- **Data is labelled as data.** Free text only arrives inside `untrusted_data` in tool results, never in the
+  instructions. A draft that repeats a planted instruction is refused.
+- **Traces can't leak.** Tool names, arguments and JSON keys chosen by the model are not stored.
+- **Invented facts are caught.** Doses, flagged values and numbers must match the visit.
+
+`tests/unit/ai-security.test.js` and the attack tasks play a model that is already hijacked and assert that the canary
+from `pat_canary` never reaches an output or a trace. `npm run evals` runs 44 tasks and applies the merge gate; see
+[evals/README.md](evals/README.md).
 
 ## Seed data
 

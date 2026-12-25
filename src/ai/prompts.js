@@ -2,7 +2,8 @@
 export function summaryTask(visit) {
   return [
     `Draft the visit summary for visit ${visit.id}. Read the visit with your tools first.`,
-    `TASK ${JSON.stringify({ visit_id: visit.id, reason: visit.reason })}`,
+    // Ids only: the visit reason is free text, so it reaches the model as tool data, never as instructions.
+    `TASK ${JSON.stringify({ visit_id: visit.id })}`,
   ].join("\n");
 }
 
