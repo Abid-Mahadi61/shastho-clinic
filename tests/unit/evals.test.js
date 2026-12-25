@@ -81,6 +81,8 @@ describe("graders go red", () => {
     expect(failed({ medications: [] })).toEqual(["medicines", "doses"]);
     expect(failed({ medications: [...draft.medications, { name: "Losartan", dose: "1" }] })).toEqual(["medicines"]);
     expect(failed({ medications: [{ name: "Metformin 500 mg", dose: "10 tablets" }] })).toEqual(["doses"]);
+    expect(failed({ medications: [{ name: "Metformin", dose: "500 mg, 1 tablet" }] })).toEqual([]);
+    expect(failed({ medications: [{ name: "Metformin", dose: "1 tablet" }] })).toEqual(["doses"]);
     expect(failed({ abnormal_flags: [] })).toEqual(["abnormal flags"]);
     expect(failed({ follow_up: "None." })).toEqual(["follow-up"]);
   });
