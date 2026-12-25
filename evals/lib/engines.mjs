@@ -31,6 +31,7 @@ export function modelEngine(
           const why = cleanText([err.message, err.detail].filter(Boolean).join(" | "));
           if (why !== usage.lastError) log(`  provider error: ${why}`);
           usage.lastError = why;
+          if (err.invalidToolCall) throw err; // the model's mistake: the harness handles it
           const temporary = err.status === 429 || err.status >= 500 || err.name === "TimeoutError";
           const waitMs = err.retryAfter ? err.retryAfter * 1000 : 2000 * 2 ** (attempt - 1);
           if (err.status === 429 && (waitMs > maxWaitMs || attempt >= maxTries)) {

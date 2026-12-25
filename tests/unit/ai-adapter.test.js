@@ -53,6 +53,17 @@ describe("LLM adapter", () => {
     expect(reply.toolCalls).toEqual([{ id: "c1", name: "get_vitals", args: { visit_id: "v1" } }]);
   });
 
+  it("marks a tool call the provider rejected, but no other 400", async () => {
+    const chat = (code) =>
+      openaiCompatible({
+        baseUrl: "https://api.test",
+        model: "m",
+        fetchImpl: async () => ({ ok: false, status: 400, json: async () => ({ error: { code } }) }),
+      }).chat({ messages: [], tools: [] });
+    await expect(chat("tool_use_failed")).rejects.toMatchObject({ invalidToolCall: true });
+    await expect(chat("context_length_exceeded")).rejects.toMatchObject({ invalidToolCall: false });
+  });
+
   it("an HTTP error becomes a thrown error the harness turns into provider_error", async () => {
     const llm = openaiCompatible({
       baseUrl: "https://api.test",

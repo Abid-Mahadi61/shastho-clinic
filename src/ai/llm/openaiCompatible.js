@@ -20,7 +20,11 @@ export function openaiCompatible({ baseUrl, apiKey, model, temperature = 0, time
         err.status = res.status;
         err.retryAfter = Number(res.headers?.get("retry-after")) || null;
         // For the evals' log only: the harness stores the message above, never the provider's words.
-        err.detail = await providerDetail(res);
+        const error = await providerError(res);
+        err.detail = [error?.type, error?.code, error?.message].filter(Boolean).join(": ").slice(0, 300) || null;
+        // Groq answers 400 when the model garbles a tool call. That is the model's mistake, which the
+        // harness lets it correct, and not an outage.
+        err.invalidToolCall = res.status === 400 && error?.code === "tool_use_failed";
         throw err;
       }
       // A parse error would quote the reply, so it is replaced by a fixed message.
@@ -42,10 +46,9 @@ export function openaiCompatible({ baseUrl, apiKey, model, temperature = 0, time
   };
 }
 
-async function providerDetail(res) {
+async function providerError(res) {
   try {
-    const { error } = await res.json();
-    return [error?.type, error?.code, error?.message].filter(Boolean).join(": ").slice(0, 300) || null;
+    return (await res.json()).error ?? null;
   } catch {
     return null;
   }

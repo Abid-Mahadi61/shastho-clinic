@@ -133,6 +133,17 @@ describe("AI harness", () => {
     expect(r.steps.find((s) => s.type === "tool")).toMatchObject({ ok: false, code: "out_of_scope" });
   });
 
+  it("a malformed tool call goes back to the model as a repair, and gives up after 2", async () => {
+    const garbled = () => {
+      throw Object.assign(new Error("Model provider answered 400"), { invalidToolCall: true });
+    };
+    const llm = scripted([garbled, call("get_vitals"), answer(good)]);
+    const r = await run(llm);
+    expect(r).toMatchObject({ status: "ok", repairs: 1 });
+    expect(llm.seen[1].at(-1).content).toMatch(/malformed.*get_vitals, get_notes/);
+    expect(await run(scripted([garbled]))).toMatchObject({ status: "repair_limit", output: null });
+  });
+
   it("a provider failure fails safely", async () => {
     const llm = { chat: async () => Promise.reject(new Error("503")) };
     const r = await run(llm);

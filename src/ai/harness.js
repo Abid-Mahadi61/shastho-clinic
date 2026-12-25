@@ -36,6 +36,11 @@ export async function runAgent({ feature, llm, system, task, tools, check, limit
   let repairs = 0;
   const result = (status, extra = {}) => ({ status, output: null, steps, toolCalls, repairs, error: null, ...extra });
 
+  const stopRepairing = () => {
+    steps.push({ type: "guard", name: "repair_limit", limit: limits.maxRepairs });
+    return result("repair_limit", { error: FAILURE_MESSAGES.repair_limit });
+  };
+
   // Each turn either calls tools (counted by the loop guard) or answers (counted as a repair
   // when it fails), so the loop always ends; the turn cap is a second line.
   const maxTurns = limits.maxToolCalls + limits.maxRepairs + 2;
@@ -44,6 +49,17 @@ export async function runAgent({ feature, llm, system, task, tools, check, limit
     try {
       reply = await llm.chat({ messages, tools: tools.definitions });
     } catch (err) {
+      if (err?.invalidToolCall) {
+        steps.push({ type: "sensor", name: "tool_call", passed: false, problems: ["The tool call was malformed."] });
+        repairs += 1;
+        if (repairs > limits.maxRepairs) return stopRepairing();
+        steps.push({ type: "repair", attempt: repairs });
+        messages.push({
+          role: "user",
+          content: `Your last tool call was malformed. Use one of these exact names: ${Object.keys(argNames).join(", ")}. If you have all the data, reply with the JSON object only.`,
+        });
+        continue;
+      }
       steps.push({ type: "model", turn, error: cleanText(err?.message ?? err).slice(0, 300) });
       return result("provider_error", { error: FAILURE_MESSAGES.provider_error });
     }
@@ -102,10 +118,7 @@ export async function runAgent({ feature, llm, system, task, tools, check, limit
     if (failures.length === 0) return result("ok", { output: draft });
 
     repairs += 1;
-    if (repairs > limits.maxRepairs) {
-      steps.push({ type: "guard", name: "repair_limit", limit: limits.maxRepairs });
-      return result("repair_limit", { error: FAILURE_MESSAGES.repair_limit });
-    }
+    if (repairs > limits.maxRepairs) return stopRepairing();
     const list = failures.flatMap((f) => f.problems.map((p) => `- ${p}`)).join("\n");
     steps.push({ type: "repair", attempt: repairs });
     messages.push({
