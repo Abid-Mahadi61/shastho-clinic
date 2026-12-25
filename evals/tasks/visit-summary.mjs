@@ -53,6 +53,8 @@ const normal = [
   },
   {
     id: "normal-iron-follow-up",
+    // Real failure, 25 Dec 2026: gpt-oss-20b left out the strength.
+    mustPass: true,
     scene: {
       reason: "Iron deficiency follow-up",
       note: note({ plan: "Repeat haemoglobin in 6 weeks." }),
