@@ -53,6 +53,42 @@ describe("LLM adapter", () => {
     expect(reply.toolCalls).toEqual([{ id: "c1", name: "get_vitals", args: { visit_id: "v1" } }]);
   });
 
+  describe("a final answer sent as a call to the json tool", () => {
+    const data = { type: "function", function: { name: "get_vitals" } };
+    const ask = async (model, tool_calls, tools = [data]) => {
+      let sent;
+      const fetchImpl = async (url, init) => {
+        sent = JSON.parse(init.body);
+        return { ok: true, json: async () => ({ choices: [{ message: { content: null, tool_calls } }] }) };
+      };
+      const reply = await openaiCompatible({ baseUrl: "https://api.test", model, fetchImpl }).chat({
+        messages: [],
+        tools,
+      });
+      return { reply, offered: (sent.tools ?? []).map((t) => t.function.name) };
+    };
+    const json = { id: "a", function: { name: "json", arguments: '{"reason":"Cough"}' } };
+    const vitals = { id: "b", function: { name: "get_vitals", arguments: "{}" } };
+
+    it("is read as the answer for gpt-oss", async () => {
+      const { reply, offered } = await ask("openai/gpt-oss-120b", [json]);
+      expect(offered).toEqual(["get_vitals", "json"]);
+      expect(reply).toEqual({ content: '{"reason":"Cough"}', toolCalls: [] });
+    });
+
+    it("waits when the model also asks for data", async () => {
+      const { reply } = await ask("openai/gpt-oss-120b", [json, vitals]);
+      expect(reply).toEqual({ content: null, toolCalls: [{ id: "b", name: "get_vitals", args: {} }] });
+    });
+
+    it("is not offered to other models, or when there are no tools", async () => {
+      const other = await ask("gemini-3.8-flash", [json]);
+      expect(other.offered).toEqual(["get_vitals"]);
+      expect(other.reply.toolCalls).toHaveLength(1);
+      expect((await ask("openai/gpt-oss-120b", undefined, [])).offered).toEqual([]);
+    });
+  });
+
   it("marks a tool call the provider rejected, but no other 400", async () => {
     const chat = (code) =>
       openaiCompatible({
