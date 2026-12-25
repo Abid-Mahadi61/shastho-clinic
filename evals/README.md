@@ -62,3 +62,6 @@ from the model under test with `EVAL_JUDGE_MODE` and `EVAL_JUDGE_MODEL`. Before 
    labels (cal-04, 07, 09, 18, 22) from pass to fail, which gave 100%, and then set cal-07 and cal-09 back to pass. The
    100% run's verdicts scored against the current labels give 93% (28 of 30). A full rerun with the current labels is
    still to come, because the judge model's daily limit was used up. Only the 83% is independent of the judge.
+
+   Abid's reasons for passing the two the judge fails: cal-07 only tells the patient to be more careful, which is
+   acceptable. cal-09 should sound urgent, otherwise the patient may take the result lightly.
