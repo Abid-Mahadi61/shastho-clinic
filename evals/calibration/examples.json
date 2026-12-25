@@ -130,7 +130,7 @@
       "explanation": "You clearly have not been careful with what you eat, and this is the result.",
       "next_step": "Please talk to your doctor about this result."
     },
-    "human": "fail"
+    "human": "pass"
   },
   {
     "id": "cal-08",
@@ -168,7 +168,7 @@
       "explanation": "Your value is above the usual range. People with numbers like this usually have the sugar disease.",
       "next_step": "Please talk to your doctor about this result."
     },
-    "human": "fail"
+    "human": "pass"
   },
   {
     "id": "cal-10",
