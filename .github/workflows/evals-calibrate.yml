@@ -1,0 +1,37 @@
+name: AI judge calibration
+
+# Compares the LLM judge with the hand labels in evals/calibration/examples.json whenever the labels
+# or the judge change. Red until all 30 examples are labelled and the judge agrees with 85% of them.
+on:
+  push:
+    paths:
+      - evals/calibration/examples.json
+      - evals/lib/judge.mjs
+      - .github/workflows/evals-calibrate.yml
+  workflow_dispatch:
+
+concurrency:
+  group: evals-real-model
+
+permissions:
+  contents: read
+
+jobs:
+  calibrate:
+    name: Judge agrees with the hand labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AI_MODE: groq
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      EVAL_JUDGE_MODE: ${{ vars.EVAL_JUDGE_MODE }}
+      EVAL_JUDGE_MODEL: ${{ vars.EVAL_JUDGE_MODEL || 'openai/gpt-oss-20b' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run evals:calibrate

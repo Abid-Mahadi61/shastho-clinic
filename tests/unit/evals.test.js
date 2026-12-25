@@ -153,7 +153,10 @@ describe("provider limits", () => {
     const waits = [];
     const original = globalThis.fetch;
     globalThis.fetch = async () => responses.shift();
-    const engine = modelEngine({ AI_MODE: "groq", GROQ_API_KEY: "k" }, { wait: async (ms) => waits.push(ms) });
+    const engine = modelEngine(
+      { AI_MODE: "groq", GROQ_API_KEY: "k" },
+      { wait: async (ms) => waits.push(ms), log: () => {} },
+    );
     return { engine, waits, restore: () => (globalThis.fetch = original) };
   };
   const limited = (seconds) => ({ ok: false, status: 429, headers: new Headers({ "retry-after": String(seconds) }) });
@@ -164,7 +167,17 @@ describe("provider limits", () => {
     try {
       expect((await engine.llm.chat({ messages: [], tools: [] })).content).toBe("hi");
       expect(waits).toEqual([7000]);
-      expect(engine.usage.quotaError).toBeUndefined();
+      expect(engine.usage.stopped).toBeUndefined();
+    } finally {
+      restore();
+    }
+  });
+
+  it("a provider that keeps failing is given up on after few requests", async () => {
+    const { engine, restore } = failing(Array.from({ length: 20 }, () => ({ ok: false, status: 503 })));
+    try {
+      for (let i = 0; i < 3; i++) await expect(engine.llm.chat({ messages: [], tools: [] })).rejects.toThrow(/503/);
+      expect(engine.usage).toMatchObject({ requests: 6, stopped: expect.stringMatching(/in a row/) });
     } finally {
       restore();
     }
@@ -188,7 +201,7 @@ describe("provider limits", () => {
     const { engine, restore } = failing([limited(3600)]);
     try {
       await expect(engine.llm.chat({ messages: [], tools: [] })).rejects.toThrow(/quota/);
-      expect(engine.usage.quotaError).toBeDefined();
+      expect(engine.usage.stopped).toMatch(/quota/);
     } finally {
       restore();
     }

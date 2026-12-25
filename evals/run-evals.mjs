@@ -165,8 +165,9 @@ async function runTask(task) {
   const trials = [];
   const count = task.mustPass ? Math.max(k, GATE.mustPassTrials) : k;
   for (let i = 0; i < count; i++) {
-    if (engine.usage.quotaError || judge?.usage.quotaError) {
-      trials.push({ passed: false, unscored: true, problems: ["not run: the provider quota is used up"], traces: [] });
+    const stopped = engine.usage.stopped ?? judge?.usage.stopped;
+    if (stopped && task.group === "model") {
+      trials.push({ passed: false, unscored: true, problems: [`not run: ${stopped}`], traces: [] });
     } else trials.push(await trial(task, visits));
   }
   const { id, group, kind, feature, mustPass = false } = task;

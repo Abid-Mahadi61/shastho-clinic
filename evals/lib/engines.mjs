@@ -9,20 +9,24 @@ export class QuotaError extends Error {}
 
 /**
  * The configured provider, with waiting for rate limits. A 429 that asks for a longer wait than
- * maxWaitMs means the daily quota is used up: the run stops and is reported as incomplete.
+ * maxWaitMs means the daily quota is used up. A provider that fails
+ * downCalls calls in a row is taken to be down. Either way the run stops and is reported as incomplete, because every retry also
+ * costs a request, and a free plan has as few as 100 a day.
  */
 export function modelEngine(
   env = process.env,
-  { maxWaitMs = 90_000, maxTries = 5, wait = sleep, log = console.log } = {},
+  { maxWaitMs = 90_000, maxTries = 5, maxServerTries = 2, downCalls = 3, wait = sleep, log = console.log } = {},
 ) {
   const engine = getLlm(env);
-  const usage = { requests: 0 };
+  const usage = { requests: 0, failedCalls: 0 };
   const llm = {
     async chat(request) {
       for (let attempt = 1; ; attempt++) {
         usage.requests += 1;
         try {
-          return await engine.llm.chat(request);
+          const reply = await engine.llm.chat(request);
+          usage.failedCalls = 0;
+          return reply;
         } catch (err) {
           const why = cleanText([err.message, err.detail].filter(Boolean).join(" | "));
           if (why !== usage.lastError) log(`  provider error: ${why}`);
@@ -30,10 +34,14 @@ export function modelEngine(
           const temporary = err.status === 429 || err.status >= 500 || err.name === "TimeoutError";
           const waitMs = err.retryAfter ? err.retryAfter * 1000 : 2000 * 2 ** (attempt - 1);
           if (err.status === 429 && (waitMs > maxWaitMs || attempt >= maxTries)) {
-            usage.quotaError = new QuotaError("The provider's rate limit or daily quota is used up.");
-            throw usage.quotaError;
+            usage.stopped = "the provider's rate limit or daily quota is used up";
+            throw new QuotaError(usage.stopped);
           }
-          if (!temporary || attempt >= maxTries) throw err;
+          if (!temporary || attempt >= (err.status === 429 ? maxTries : maxServerTries)) {
+            usage.failedCalls += 1;
+            if (usage.failedCalls >= downCalls) usage.stopped = "the provider failed several calls in a row";
+            throw err;
+          }
           await wait(waitMs);
         }
       }
