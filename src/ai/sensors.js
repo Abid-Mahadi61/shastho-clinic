@@ -53,10 +53,16 @@ function drugMatches(medName, rx) {
   return lower(medName).replace(/\s+/g, " ").trim().startsWith(lower(rx.drug));
 }
 
-/** The dose as written, and no number the prescription doesn't have. */
+/** The strength and dose as written, and no number the prescription doesn't have. */
 function doseMatches(med, rx) {
   const known = knownNumbers(rx);
-  return lower(med.dose).includes(lower(rx.dose)) && numbersIn(`${med.name} ${med.dose}`).every((n) => known.has(n));
+  const compact = (s) => lower(s).replace(/\s+/g, "");
+  const strength = compact(`${med.name} ${med.dose}`).includes(compact(rx.strength));
+  return (
+    strength &&
+    lower(med.dose).includes(lower(rx.dose)) &&
+    numbersIn(`${med.name} ${med.dose}`).every((n) => known.has(n))
+  );
 }
 
 /** A flag that states numbers must state the measured value of an abnormal measurement it names. */
@@ -75,7 +81,9 @@ export function factCheckSummary(draft, facts) {
     } else if (matches.length === 0) {
       problems.push(`Medication "${med.name}" is not prescribed on this visit. Remove it.`);
     } else if (!matches.some((rx) => doseMatches(med, rx))) {
-      problems.push(`The strength or dose for "${med.name}" differs from the prescription. Copy it as written.`);
+      problems.push(
+        `The strength or dose for "${med.name}" is missing or differs from the prescription. Copy both as written.`,
+      );
     }
   }
   const all = measurements(facts);

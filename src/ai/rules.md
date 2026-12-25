@@ -26,7 +26,8 @@ feature as the system message. Edit it here; nothing else holds the rules.
 - `key_findings`: short statements from the vitals, the notes' objective and assessment, and
   the lab results.
 - `medications`: every prescription on this visit that is not stopped, with the dose as written.
-  Use the drug name, strength and dose exactly as the tool returns them.
+  `name` is the drug and its strength (for example "Metformin 500 mg"); `dose` is the dose and
+  frequency. Copy them exactly as the tool returns them.
 - Copy every number from the tool results. Never calculate, round or estimate one.
 - `abnormal_flags`: one entry for every abnormal vital sign and every abnormal lab result, and
   nothing else. Start each entry with the measurement's name as the tool returns it (for

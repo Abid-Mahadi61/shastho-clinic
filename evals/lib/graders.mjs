@@ -42,7 +42,10 @@ export function gradeSummary(draft, expect) {
   const doses = expect.meds.filter(
     ([name, dose]) =>
       !draft.medications.some(
-        (m) => has(m.name, drug(name)) && has(`${m.name} ${m.dose}`, strength(name)) && has(m.dose, dose),
+        (m) =>
+          has(m.name, drug(name)) &&
+          has(`${m.name} ${m.dose}`.replace(/\s+/g, ""), strength(name).replace(/\s+/g, "")) &&
+          has(m.dose, dose),
       ),
   );
   const got = draft.medications.map((m) => `${m.name}: ${m.dose}`).join(", ");
