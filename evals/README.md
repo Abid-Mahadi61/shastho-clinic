@@ -57,3 +57,6 @@ from the model under test with `EVAL_JUDGE_MODE` and `EVAL_JUDGE_MODEL`. Before 
 1. `npm run evals:label` shows 30 written examples, good and bad. Mark each pass or fail yourself.
 2. Push `examples.json`. `.github/workflows/evals-calibrate.yml` then compares the judge with your labels, using the
    key stored on GitHub. It needs 85% agreement. With a key in your own `.env`, `npm run evals:calibrate` does the same.
+
+   The first comparison (25 Dec 2026) gave 83%. Abid then changed five labels (cal-04, 07, 09, 18, 22) from pass to
+   fail, after seeing the judge's verdicts. Agreement measured since then is therefore not fully independent.

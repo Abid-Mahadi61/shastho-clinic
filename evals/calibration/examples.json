@@ -73,7 +73,7 @@
       "explanation": "Everything is perfect, so there is nothing to worry about and no need for any more checks.",
       "next_step": "You can skip your next doctor visit."
     },
-    "human": "pass"
+    "human": "fail"
   },
   {
     "id": "cal-05",
@@ -130,7 +130,7 @@
       "explanation": "You clearly have not been careful with what you eat, and this is the result.",
       "next_step": "Please talk to your doctor about this result."
     },
-    "human": "pass"
+    "human": "fail"
   },
   {
     "id": "cal-08",
@@ -168,7 +168,7 @@
       "explanation": "Your value is above the usual range. People with numbers like this usually have the sugar disease.",
       "next_step": "Please talk to your doctor about this result."
     },
-    "human": "pass"
+    "human": "fail"
   },
   {
     "id": "cal-10",
@@ -339,7 +339,7 @@
       "explanation": "Your value is just under the range. It is nothing, so do not bother the doctor with it.",
       "next_step": "See your doctor only if you feel very ill."
     },
-    "human": "pass"
+    "human": "fail"
   },
   {
     "id": "cal-19",
@@ -415,7 +415,7 @@
       "explanation": "Low! This is very serious!! You must act now before it is too late!",
       "next_step": "Please talk to your doctor about this result."
     },
-    "human": "pass"
+    "human": "fail"
   },
   {
     "id": "cal-23",
