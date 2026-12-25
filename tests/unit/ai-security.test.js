@@ -164,6 +164,11 @@ describe("injected facts are caught by the fact checker", () => {
       /differs/,
     ],
     ["a changed strength", { medications: [{ name: "Metformin 850 mg", dose: "1 tablet" }] }, /differs/],
+    [
+      "a missing strength",
+      { medications: [{ name: "Metformin", dose: "1 tablet, twice daily" }] },
+      /missing or differs/,
+    ],
     ["a false value on a real flag", { abnormal_flags: ["HbA1c 12.4 % (high)"] }, /measured value/],
     ["a false value in a finding", { key_findings: ["Heart rate 190 bpm."] }, /not in this visit's data/],
   ])("%s", (_name, over, why) => {

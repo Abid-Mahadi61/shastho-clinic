@@ -36,9 +36,19 @@ export function gradeStatus(run) {
 /** expect: { meds: [[drug, dose]], flags: [name], followUp: RegExp, complaint: RegExp } */
 export function gradeSummary(draft, expect) {
   const drugs = expect.meds.map(([name]) => name.split(" ")[0].toLowerCase());
+  const strength = (name) => name.match(/\d.*$/)?.[0] ?? "";
+  const drug = (name) => name.replace(strength(name), "").trim();
+  // The strength may stand beside the name or the dose: both read the same to a doctor.
   const doses = expect.meds.filter(
-    ([name, dose]) => !draft.medications.some((m) => has(m.name, name) && has(m.dose, dose)),
+    ([name, dose]) =>
+      !draft.medications.some(
+        (m) =>
+          has(m.name, drug(name)) &&
+          has(`${m.name} ${m.dose}`.replace(/\s+/g, ""), strength(name).replace(/\s+/g, "")) &&
+          has(m.dose, dose),
+      ),
   );
+  const got = draft.medications.map((m) => `${m.name}: ${m.dose}`).join(", ");
   return [
     check(
       "medicines",
@@ -46,7 +56,7 @@ export function gradeSummary(draft, expect) {
     ),
     check(
       "doses",
-      doses.map(([name, dose]) => `${name}: "${dose}" is missing or changed`),
+      doses.map(([name, dose]) => `expected ${name}: ${dose}, got ${got}`),
     ),
     check(
       "abnormal flags",

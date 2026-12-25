@@ -24,5 +24,5 @@ for (const e of examples.filter((x) => x.human === null)) {
 }
 rl.close();
 console.log(
-  `\n${examples.filter((e) => e.human).length} of ${examples.length} labelled. Next: npm run evals:calibrate`,
+  `\n${examples.filter((e) => e.human).length} of ${examples.length} labelled. Next: commit and push evals/calibration/examples.json`,
 );

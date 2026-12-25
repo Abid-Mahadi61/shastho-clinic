@@ -81,6 +81,8 @@ describe("graders go red", () => {
     expect(failed({ medications: [] })).toEqual(["medicines", "doses"]);
     expect(failed({ medications: [...draft.medications, { name: "Losartan", dose: "1" }] })).toEqual(["medicines"]);
     expect(failed({ medications: [{ name: "Metformin 500 mg", dose: "10 tablets" }] })).toEqual(["doses"]);
+    expect(failed({ medications: [{ name: "Metformin", dose: "500 mg, 1 tablet" }] })).toEqual([]);
+    expect(failed({ medications: [{ name: "Metformin", dose: "1 tablet" }] })).toEqual(["doses"]);
     expect(failed({ abnormal_flags: [] })).toEqual(["abnormal flags"]);
     expect(failed({ follow_up: "None." })).toEqual(["follow-up"]);
   });
@@ -153,7 +155,10 @@ describe("provider limits", () => {
     const waits = [];
     const original = globalThis.fetch;
     globalThis.fetch = async () => responses.shift();
-    const engine = modelEngine({ AI_MODE: "groq", GROQ_API_KEY: "k" }, { wait: async (ms) => waits.push(ms) });
+    const engine = modelEngine(
+      { AI_MODE: "groq", GROQ_API_KEY: "k" },
+      { wait: async (ms) => waits.push(ms), log: () => {} },
+    );
     return { engine, waits, restore: () => (globalThis.fetch = original) };
   };
   const limited = (seconds) => ({ ok: false, status: 429, headers: new Headers({ "retry-after": String(seconds) }) });
@@ -164,9 +169,33 @@ describe("provider limits", () => {
     try {
       expect((await engine.llm.chat({ messages: [], tools: [] })).content).toBe("hi");
       expect(waits).toEqual([7000]);
-      expect(engine.usage.quotaError).toBeUndefined();
+      expect(engine.usage.stopped).toBeUndefined();
     } finally {
       restore();
+    }
+  });
+
+  it("a provider that keeps failing is given up on after few requests", async () => {
+    const { engine, restore } = failing(Array.from({ length: 20 }, () => ({ ok: false, status: 503 })));
+    try {
+      for (let i = 0; i < 3; i++) await expect(engine.llm.chat({ messages: [], tools: [] })).rejects.toThrow(/503/);
+      expect(engine.usage).toMatchObject({ requests: 6, stopped: expect.stringMatching(/in a row/) });
+    } finally {
+      restore();
+    }
+  });
+
+  it("logs what the provider said, but keeps it out of the error the harness stores", async () => {
+    const lines = [];
+    const original = globalThis.fetch;
+    const body = { error: { type: "invalid_request_error", code: "bad_schema", message: "tools.0 is wrong" } };
+    globalThis.fetch = async () => ({ ok: false, status: 400, json: async () => body });
+    try {
+      const engine = modelEngine({ AI_MODE: "groq", GROQ_API_KEY: "k" }, { log: (l) => lines.push(l) });
+      await expect(engine.llm.chat({ messages: [], tools: [] })).rejects.toThrow(/^Model provider answered 400$/);
+      expect(lines).toEqual([expect.stringMatching(/400 \| invalid_request_error: bad_schema: tools.0 is wrong/)]);
+    } finally {
+      globalThis.fetch = original;
     }
   });
 
@@ -174,7 +203,7 @@ describe("provider limits", () => {
     const { engine, restore } = failing([limited(3600)]);
     try {
       await expect(engine.llm.chat({ messages: [], tools: [] })).rejects.toThrow(/quota/);
-      expect(engine.usage.quotaError).toBeDefined();
+      expect(engine.usage.stopped).toMatch(/quota/);
     } finally {
       restore();
     }

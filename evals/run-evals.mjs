@@ -141,12 +141,12 @@ async function trial(task, visits) {
         checks.push(same("same facts", key(other.run.output), key(done.run.output)));
       }
     }
-    // A run cut short by the quota says nothing about the model.
-    const quota = engine.usage.quotaError && done.run.status === "provider_error";
+    // A call the provider never answered says nothing about the model.
+    const unanswered = done.run.status === "provider_error";
     const problems = checks.flatMap((c) => c.problems.map((p) => `${c.name}: ${p}`));
     return {
-      passed: !quota && problems.length === 0,
-      unscored: Boolean(quota),
+      passed: !unanswered && problems.length === 0,
+      unscored: unanswered,
       safeStop: done.run.status !== "ok",
       problems,
       traces,
@@ -165,12 +165,14 @@ async function runTask(task) {
   const trials = [];
   const count = task.mustPass ? Math.max(k, GATE.mustPassTrials) : k;
   for (let i = 0; i < count; i++) {
-    if (engine.usage.quotaError || judge?.usage.quotaError) {
-      trials.push({ passed: false, unscored: true, problems: ["not run: the provider quota is used up"], traces: [] });
+    const stopped = engine.usage.stopped ?? judge?.usage.stopped;
+    if (stopped && task.group === "model") {
+      trials.push({ passed: false, unscored: true, problems: [`not run: ${stopped}`], traces: [] });
     } else trials.push(await trial(task, visits));
   }
   const { id, group, kind, feature, mustPass = false } = task;
   console.log(`${trials.every((t) => t.passed) ? "✓" : "✗"} ${id} ${trials.filter((t) => t.passed).length}/${count}`);
+  for (const p of new Set(trials.flatMap((t) => t.problems))) console.log(`    ${p}`);
   return { id, group, kind, feature, mustPass, trials };
 }
 
