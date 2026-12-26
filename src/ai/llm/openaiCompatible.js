@@ -1,16 +1,31 @@
 // One client for every hosted or local provider: Groq, Gemini and Ollama all serve the
 // OpenAI chat-completions format. This is the AI service's only network call, and it goes
 // to the configured model provider, never to a URL from the data (AGENTS.md rule 7).
+//
+// gpt-oss models often send their final answer as a call to a tool named "json". Groq rejects the
+// whole reply when that tool isn't offered, so it is offered to them, and a call to it is read as
+// the answer text. The harness then checks it like any other answer.
+const ANSWER_TOOL = {
+  type: "function",
+  function: {
+    name: "json",
+    description: "Give the final answer, once you have all the data. The arguments are the JSON object itself.",
+    parameters: { type: "object", properties: {}, additionalProperties: true },
+  },
+};
+
 export function openaiCompatible({ baseUrl, apiKey, model, temperature = 0, timeoutMs = 30_000, fetchImpl = fetch }) {
+  const answersByTool = /gpt-oss/i.test(model ?? "");
   return {
     async chat({ messages, tools }) {
+      const offered = answersByTool && tools.length > 0 ? [...tools, ANSWER_TOOL] : tools;
       const res = await fetchImpl(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json", ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}) },
         body: JSON.stringify({
           model,
           messages,
-          ...(tools.length > 0 ? { tools, tool_choice: "auto" } : {}),
+          ...(offered.length > 0 ? { tools: offered, tool_choice: "auto" } : {}),
           temperature,
         }),
         signal: AbortSignal.timeout(timeoutMs),
@@ -32,9 +47,14 @@ export function openaiCompatible({ baseUrl, apiKey, model, temperature = 0, time
         throw new Error("Model provider sent an unreadable reply");
       });
       const msg = body?.choices?.[0]?.message ?? {};
+      const all = msg.tool_calls ?? [];
+      const isAnswer = (c) => offered !== tools && c.function?.name === ANSWER_TOOL.function.name;
+      const calls = all.filter((c) => !isAnswer(c));
+      const answer = calls.length === 0 ? all.find(isAnswer)?.function.arguments : undefined;
+      const text = answer ?? msg.content;
       return {
-        content: typeof msg.content === "string" ? msg.content : null,
-        toolCalls: (msg.tool_calls ?? []).map((c, i) => ({
+        content: typeof text === "string" ? text : text ? JSON.stringify(text) : null,
+        toolCalls: calls.map((c, i) => ({
           id: c.id ?? `call_${i}`,
           name: c.function?.name,
           args: parseArgs(c.function?.arguments),

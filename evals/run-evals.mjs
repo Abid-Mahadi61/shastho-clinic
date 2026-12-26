@@ -204,7 +204,7 @@ try {
   const s = report.summary;
   const label = realModel ? `${engine.provider} / ${engine.model}` : `mock mode (${engine.model})`;
   console.log(
-    `\n${label}: ${s.tasks} tasks, ${s.trials} trials, ${(s.passRate * 100).toFixed(1)}% passed, ` +
+    `\n${label}: ${s.tasks} tasks, ${s.trials} trials (${s.unscored} not scored), ${report.requests} model requests, ${(s.passRate * 100).toFixed(1)}% passed, ` +
       `${(s.firstTry * 100).toFixed(1)}% on the first try, ${(s.allTrials * 100).toFixed(1)}% on every trial`,
   );
   console.log(`Gate: ${report.gate.verdict}`);
