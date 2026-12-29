@@ -23,9 +23,7 @@ export default async function DashboardPage() {
         <h1 data-testid="dashboard-heading" style={{ fontSize: 26 }}>
           Welcome, {user.name}
         </h1>
-        <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>
-          Signed in as {templateLabel(user.template)}. More of the clinic opens up as each module is built.
-        </p>
+        <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>Signed in as {templateLabel(user.template)}.</p>
       </div>
       <section
         className="card"

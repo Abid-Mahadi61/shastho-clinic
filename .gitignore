@@ -48,3 +48,7 @@ next-env.d.ts
 
 # eval reports
 /evals/results/
+
+# project page build
+/artifacts/
+/_site/

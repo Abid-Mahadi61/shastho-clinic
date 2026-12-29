@@ -1,0 +1,23 @@
+{
+  "name": "main: tests must pass",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [
+          { "context": "Lint, unit tests and Playwright smoke", "integration_id": 15368 },
+          { "context": "Docker Compose starts the stack", "integration_id": 15368 },
+          { "context": "Admin, RBAC, validation, database and UI smoke", "integration_id": 15368 },
+          { "context": "AI eval gate (mock mode)", "integration_id": 15368 }
+        ]
+      }
+    }
+  ],
+  "bypass_actors": []
+}

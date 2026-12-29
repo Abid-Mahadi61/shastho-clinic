@@ -1,10 +1,29 @@
 # Shastho Clinic
 
-A demo outpatient clinic web app with **synthetic patient data**, built as a QA portfolio project.
-It shows role-based access control (RBAC) with per-user permissions, an AI visit-summary assistant
-inside a harness, a lab result explainer for patients, and pairs with the Playwright framework in [`qa/`](qa/README.md).
+[![CI](https://github.com/Abid-Mahadi61/shastho-clinic/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Abid-Mahadi61/shastho-clinic/actions/workflows/ci.yml)
+[![QA suite](https://github.com/Abid-Mahadi61/shastho-clinic/actions/workflows/qa.yml/badge.svg?branch=main)](https://github.com/Abid-Mahadi61/shastho-clinic/actions/workflows/qa.yml)
+[![AI evals (mock)](https://github.com/Abid-Mahadi61/shastho-clinic/actions/workflows/evals.yml/badge.svg?branch=main)](https://github.com/Abid-Mahadi61/shastho-clinic/actions/workflows/evals.yml)
+
+A demo outpatient clinic with **synthetic patient data**, built as a QA portfolio project. Six roles share one clinic,
+an AI assistant drafts notes inside it, and the tests check that nobody, including the AI, sees more than they should.
+
+**[Live demo](https://shastho-clinic.onrender.com)** (the first load can take a minute) ·
+**[Demo video and latest reports](https://abid-mahadi61.github.io/shastho-clinic/)**
+
+![A doctor's visit page with an AI draft waiting for review](docs/images/ai-draft.jpg)
 
 > This is not medical software. It stores no real patient data and gives no medical advice.
+
+## Where to look first
+
+| If you care about    | Start here                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test automation      | [`qa/`](qa/README.md): page objects, access tests generated from a permission list, database and accessibility checks                         |
+| Access control       | [`src/lib/permissions.js`](src/lib/permissions.js), [`src/lib/guard.js`](src/lib/guard.js) and [the section below](#how-access-control-works) |
+| AI harness, security | [`src/ai/`](src/ai) and [the attack tasks](evals/tasks/attacks.mjs), where the model is already hijacked                                      |
+| Evals and gates      | [`evals/`](evals/README.md): graders, judge calibration and a check that the gate really turns red                                            |
+
+![How the browser, permission check, AI harness, database and tests connect](site/assets/architecture.svg)
 
 ## Run it
 
@@ -55,6 +74,7 @@ All demo accounts use the password `demo1234`.
 | Format                       | `npm run format`                                                                                                                          |
 | AI seed check                | `npm run ai:seed-check` (mock harness over every completed seed visit and released result)                                                |
 | AI evals and gate            | `npm run evals` (mock by default, see [evals/README.md](evals/README.md))                                                                 |
+| Project page                 | `node site/build.mjs artifacts _site` (see [docs/DEPLOY.md](docs/DEPLOY.md))                                                              |
 | Unit tests                   | `npm test`                                                                                                                                |
 | Playwright tests             | `npm run seed && npm run test:e2e` (needs Mailpit on 1025/8025; `PW_CHANNEL=chrome` or `PW_EXECUTABLE=/path/to/chrome` to pick a browser) |
 

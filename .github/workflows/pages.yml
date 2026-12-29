@@ -1,0 +1,51 @@
+name: Project page and reports
+
+# Publishes site/ with the newest test and eval reports of main to GitHub Pages.
+on:
+  push:
+    branches: [main]
+    paths: [site/**, scripts/fetch-reports.sh, .github/workflows/pages.yml]
+  workflow_run:
+    workflows: [QA suite, QA nightly, AI evals, AI evals with a real model]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    name: Build and publish
+    # workflow_run also fires for pull requests from a fork's main branch; skip those.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the newest reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/fetch-reports.sh artifacts
+      - name: Build the page
+        run: node site/build.mjs artifacts _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
