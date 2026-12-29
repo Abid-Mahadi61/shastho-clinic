@@ -131,8 +131,15 @@ export async function createUser(_prev, formData) {
   return ok({ id });
 }
 
+/** Changing a user, their ticks or their care team needs Edit on Users as well as Manage users. */
+async function guardUserEdit() {
+  const { denied } = await guardAction("users", "manage");
+  if (denied) return { denied };
+  return guardAction("users", "edit");
+}
+
 export async function updateUser(_prev, formData) {
-  const { user: actor, denied } = await guardAction("users", "manage");
+  const { user: actor, denied } = await guardUserEdit();
   if (denied) return denied;
   const id = String(formData.get("id") ?? "");
   const existing = await prisma.user.findUnique({ where: { id }, include: { permissions: true } });
@@ -226,7 +233,7 @@ const careSchema = z.object({
 });
 
 export async function addCareTeamPatient(_prev, formData) {
-  const { user: actor, denied } = await guardAction("users", "manage");
+  const { user: actor, denied } = await guardUserEdit();
   if (denied) return denied;
   const parsed = careSchema.safeParse({ userId: formData.get("userId"), mrn: formData.get("mrn") });
   if (!parsed.success) return fromZodError(parsed.error);
@@ -254,7 +261,7 @@ export async function addCareTeamPatient(_prev, formData) {
 }
 
 export async function removeCareTeamPatient(formData) {
-  const { user: actor, denied } = await guardAction("users", "manage");
+  const { user: actor, denied } = await guardUserEdit();
   if (denied) return denied;
   const userId = String(formData.get("userId") ?? "");
   const patientId = String(formData.get("patientId") ?? "");

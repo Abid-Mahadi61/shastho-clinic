@@ -124,6 +124,11 @@
       "requires": ["users.manage", "users.delete"]
     },
     {
+      "path": "/users/{otherUserId}",
+      "testId": "users-save-button",
+      "requires": ["users.manage", "users.edit"]
+    },
+    {
       "path": "/patients",
       "testId": "patients-register-button",
       "requires": ["patients.read", "patients.create"],

@@ -3,7 +3,14 @@
 // already on screen: the server must refuse, save nothing, and audit the denial.
 import { test, expect } from "../../fixtures/index.js";
 import { auditMark, expectAudit } from "../../utils/audit.js";
-import { addLabOrder, createUserWithPermissions, makeClinicalScene, revokePermission } from "../../utils/factory.js";
+import {
+  addLabOrder,
+  createUserWithPermissions,
+  getPermissions,
+  makeClinicalScene,
+  makePatient,
+  revokePermission,
+} from "../../utils/factory.js";
 import { letters } from "../../utils/ids.js";
 import { q } from "../../utils/db.js";
 
@@ -112,5 +119,32 @@ test.describe("RBAC server-side checks on forged submissions", () => {
     await po.users.save.click();
     await expect(po.users.formError).toBeVisible();
     expect(await q(`SELECT 1 FROM users WHERE email = $1`, [email])).toHaveLength(0);
+  });
+
+  test("user edit and care team: edit removed after the page opened", async ({ page, signIn, po }) => {
+    const admin = await createUserWithPermissions({
+      permissions: ["users.manage", "users.edit"],
+      scope: "ALL",
+      template: "admin",
+    });
+    const target = await createUserWithPermissions({ permissions: ["patients.read"], scope: "ASSIGNED" });
+    const patient = await makePatient();
+    await signIn(admin.email);
+    await po.users.gotoUser(target.id);
+    await po.users.grid.tick("audit.read");
+    await revokePermission(admin.id, "users.edit");
+
+    let mark = await auditMark();
+    await po.users.save.click();
+    await expect(po.users.formError).toBeVisible();
+    expect(await getPermissions(target.id)).toEqual(["patients.read"]);
+    await expectDenied(mark, admin.id);
+
+    mark = await auditMark();
+    await page.getByTestId("careteam-mrn-input").fill(patient.mrn);
+    await page.getByTestId("careteam-add-button").click();
+    await expect(page.getByTestId("careteam-error")).toBeVisible();
+    expect(await q(`SELECT 1 FROM care_team_members WHERE user_id = $1`, [target.id])).toHaveLength(0);
+    await expectDenied(mark, admin.id);
   });
 });
