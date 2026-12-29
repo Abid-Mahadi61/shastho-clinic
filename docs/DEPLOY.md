@@ -45,8 +45,24 @@ Render has no mail server, so "Forgot password" can't send its email on the live
 
 ## Reseeding the live database
 
-**This wipes everything visitors typed**, the audit log and the AI traces, and puts the demo data back. There is
-no automatic reset. From your computer, in a clone of this repository:
+**This wipes everything visitors typed**, the audit log and the AI traces, and puts the demo data back.
+
+### Every night, by itself
+
+`.github/workflows/demo-reseed.yml` reseeds the live demo around 02:00 in Dhaka (GitHub often starts it hours later).
+It needs one repository secret and does nothing without it:
+
+1. Copy the Neon **pooled** connection string.
+2. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**.
+3. Name it `DEMO_DATABASE_URL` and paste the string.
+4. Try it: **Actions → Nightly demo reseed → Run workflow**.
+
+It uses the seed on `main`, so a release that adds a migration must be live on Render first. In a public repository
+GitHub switches scheduled workflows off after 60 days without a commit; turn them on again under **Actions**.
+
+### By hand
+
+From your computer, in a clone of this repository:
 
 ```bash
 git checkout main
@@ -79,3 +95,20 @@ It worked if the last line counts departments, users, patients, visits, notes, l
 | An import error that mentions `@prisma/client`  | The client was not built. Run `npx prisma generate`; stop `npm run dev` first            |
 | It says "Seeded", but the live site is the same | `DATABASE_URL` was not set in that window, so your local database from `.env` was seeded |
 | No vitals or prescriptions in the last line     | Your clone is behind. Run `git pull` and check `git log -1`                              |
+
+## Project page and reports
+
+`.github/workflows/pages.yml` publishes `site/` with the newest QA, nightly and eval reports of `main` to GitHub Pages.
+It runs after each of those workflows. **Settings → Pages → Source** must be **GitHub Actions**.
+
+To see the page locally with reports from GitHub (needs a signed-in `gh`):
+
+```bash
+scripts/fetch-reports.sh artifacts
+node site/build.mjs artifacts _site
+```
+
+## Blocking merges on failing tests
+
+`.github/rulesets/main.json` holds the rule for `main`: the four pull request checks must pass, no force pushes, no
+deletion. Turn it on once under **Settings → Rules → Rulesets → New ruleset → Import a ruleset**.

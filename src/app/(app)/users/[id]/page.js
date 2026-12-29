@@ -30,6 +30,7 @@ export default async function EditUserPage({ params, searchParams }) {
     },
   });
   if (!user) notFound();
+  const canEdit = can(actor, "users", "edit");
   const departments = await prisma.department.findMany({ orderBy: { name: "asc" } });
   return (
     <>
@@ -48,21 +49,27 @@ export default async function EditUserPage({ params, searchParams }) {
           <UserStatusForm userId={user.id} isActive={user.isActive} />
         </section>
       )}
-      <UserForm
-        key={user.id}
-        mode="edit"
-        departments={departments}
-        initial={{
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          departmentId: user.departmentId,
-          template: user.template,
-          scope: user.scope,
-          patientMrn: user.patient?.mrn ?? "",
-          permissions: user.permissions.map((p) => p.permission),
-        }}
-      />
+      {canEdit ? (
+        <UserForm
+          key={user.id}
+          mode="edit"
+          departments={departments}
+          initial={{
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            departmentId: user.departmentId,
+            template: user.template,
+            scope: user.scope,
+            patientMrn: user.patient?.mrn ?? "",
+            permissions: user.permissions.map((p) => p.permission),
+          }}
+        />
+      ) : (
+        <Notice tone="info" testId="users-view-only">
+          You can view this login but not change it. That needs Edit on Users.
+        </Notice>
+      )}
       {user.scope !== "OWN" && (
         <section className="card stack" data-testid="careteam-section">
           <span className="lbl">Care team</span>
@@ -70,7 +77,7 @@ export default async function EditUserPage({ params, searchParams }) {
             With the Assigned patients scope, this person sees only these patients. {user._count.careTeams} assigned
             {user._count.careTeams > 50 ? "; the first 50 are shown." : "."}
           </p>
-          <CareTeamForm userId={user.id} />
+          {canEdit && <CareTeamForm userId={user.id} />}
           <ul style={{ margin: 0, paddingLeft: 0, listStyle: "none" }} data-testid="careteam-list">
             {user.careTeams.map((c) => (
               <li
@@ -82,13 +89,15 @@ export default async function EditUserPage({ params, searchParams }) {
                 <span>
                   {c.patient.firstName} {c.patient.lastName} <span className="muted">{c.patient.mrn}</span>
                 </span>
-                <form action={removeCareTeamPatient}>
-                  <input type="hidden" name="userId" value={user.id} />
-                  <input type="hidden" name="patientId" value={c.patientId} />
-                  <button className="btn2 btn-sm" type="submit" data-testid="careteam-remove-button">
-                    Remove
-                  </button>
-                </form>
+                {canEdit && (
+                  <form action={removeCareTeamPatient}>
+                    <input type="hidden" name="userId" value={user.id} />
+                    <input type="hidden" name="patientId" value={c.patientId} />
+                    <button className="btn2 btn-sm" type="submit" data-testid="careteam-remove-button">
+                      Remove
+                    </button>
+                  </form>
+                )}
               </li>
             ))}
           </ul>

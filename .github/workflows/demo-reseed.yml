@@ -1,0 +1,47 @@
+name: Nightly demo reseed
+
+# Wipes what visitors typed on the live demo and puts the synthetic clinic back, with visits around today.
+# Needs the DEMO_DATABASE_URL secret (docs/DEPLOY.md); without it the run says so and does nothing.
+on:
+  schedule:
+    - cron: "0 20 * * *" # 02:00 in Dhaka; GitHub often starts it hours later
+  workflow_dispatch:
+
+concurrency:
+  group: demo-reseed
+
+permissions:
+  contents: read
+
+jobs:
+  reseed:
+    name: Reseed the live demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+    steps:
+      - name: Is there a database?
+        id: db
+        run: |
+          if [ -n "$DATABASE_URL" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::DEMO_DATABASE_URL is not set, so the live demo was not reseeded."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.db.outputs.present
+      - uses: actions/setup-node@v4
+        if: steps.db.outputs.present
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        if: steps.db.outputs.present
+        run: npm ci && npx prisma generate
+      - name: Reseed around today
+        if: steps.db.outputs.present
+        run: SEED_ANCHOR_DATE=$(TZ=Asia/Dhaka date +%F) npm run seed
+      - name: The live demo answers
+        if: steps.db.outputs.present
+        run: curl --fail --silent --show-error --max-time 150 --retry 3 https://shastho-clinic.onrender.com/api/health

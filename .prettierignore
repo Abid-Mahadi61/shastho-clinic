@@ -12,3 +12,5 @@ qa/package-lock.json
 qa/playwright-report
 qa/test-results
 qa/.auth
+artifacts
+_site

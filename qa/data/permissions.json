@@ -175,6 +175,12 @@
       "label": "Edge case: Manage users without Create or Delete",
       "scope": "ALL",
       "permissions": ["users.manage", "users.read", "users.edit"]
+    },
+    {
+      "id": "manage-without-edit",
+      "label": "Edge case: Manage users without Edit",
+      "scope": "ALL",
+      "permissions": ["users.manage", "users.read"]
     }
   ]
 }

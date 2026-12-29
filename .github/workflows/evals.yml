@@ -55,4 +55,4 @@ jobs:
         with:
           name: eval-report-mock
           path: evals/results
-          retention-days: 14
+          retention-days: 90
